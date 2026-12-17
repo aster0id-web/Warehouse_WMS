@@ -1,0 +1,887 @@
+erDiagram
+    Role {
+        BigAuto id PK
+        Char name
+        Char description
+        DateTime created_at
+    }
+    Permission {
+        BigAuto id PK
+        Char name
+        Char codename
+        Char description
+        Char content_type
+    }
+    UserProfile {
+        BigAuto id PK
+        OneToOne user FK
+        Char employee_id
+        Char phone
+        Boolean email_verified
+        DateTime created_at
+        DateTime updated_at
+    }
+    Company {
+        BigAuto id PK
+        Char name
+        Char code
+        Char description
+        Text address
+        Char phone
+        Email email
+        URL website
+        string _more_2_cols
+    }
+    Branch {
+        BigAuto id PK
+        Char name
+        ForeignKey company FK
+        Char code
+        Text address
+        Char phone
+        Email email
+        Boolean is_active
+        string _more_1_cols
+    }
+    Department {
+        BigAuto id PK
+        Char name
+        ForeignKey branch FK
+        Char code
+        Char description
+        ForeignKey head FK
+        Boolean is_active
+        DateTime created_at
+    }
+    Employee {
+        BigAuto id PK
+        OneToOne user_profile FK
+        ForeignKey branch FK
+        ForeignKey department FK
+        Char position
+        Char employment_type
+        Date hire_date
+        Date termination_date
+        string _more_3_cols
+    }
+    Shift {
+        BigAuto id PK
+        Char name
+        Time start_time
+        Time end_time
+        Char description
+        Boolean is_active
+        DateTime created_at
+    }
+    EmployeeSchedule {
+        BigAuto id PK
+        ForeignKey employee FK
+        ForeignKey shift FK
+        Date date
+        Boolean is_working
+        DateTime created_at
+    }
+    Customer {
+        BigAuto id PK
+        Char name
+        Char code
+        Char description
+        Text address
+        Char phone
+        Email email
+        Char tax_id
+        string _more_4_cols
+    }
+    Supplier {
+        BigAuto id PK
+        Char name
+        Char code
+        Char description
+        Text address
+        Char phone
+        Email email
+        Char tax_id
+        string _more_5_cols
+    }
+    VehicleType {
+        BigAuto id PK
+        Char name
+        Char description
+        Decimal max_load_capacity
+        DateTime created_at
+    }
+    Vehicle {
+        BigAuto id PK
+        ForeignKey vehicle_type FK
+        Char license_plate
+        Char brand
+        Char model
+        Integer year
+        Char color
+        Char vin
+        string _more_5_cols
+    }
+    Trailer {
+        BigAuto id PK
+        OneToOne vehicle FK
+        Char trailer_type
+        Integer length_feet
+        Integer capacity_pallets
+        Char serial_number
+        Boolean is_active
+        DateTime created_at
+    }
+    Route {
+        BigAuto id PK
+        Char name
+        Char description
+        ForeignKey origin_branch FK
+        ForeignKey destination_branch FK
+        Decimal distance_km
+        Integer estimated_duration_min
+        Boolean is_active
+        string _more_1_cols
+    }
+    RouteStop {
+        BigAuto id PK
+        ForeignKey route FK
+        Char stop_name
+        Text address
+        Integer sequence
+        Boolean is_required
+        DateTime created_at
+    }
+    Trip {
+        BigAuto id PK
+        ForeignKey vehicle FK
+        ForeignKey route FK
+        ForeignKey driver FK
+        ForeignKey trailer FK
+        DateTime departure_time
+        DateTime arrival_time
+        Char status
+        string _more_6_cols
+    }
+    DriverAssignment {
+        BigAuto id PK
+        ForeignKey employee FK
+        ForeignKey trip FK
+        DateTime assigned_at
+        Char status
+    }
+    FuelRecord {
+        BigAuto id PK
+        ForeignKey trip FK
+        Decimal liters
+        Decimal cost
+        Decimal price_per_liter
+        DateTime date_recorded
+        Char station_name
+        Char location
+    }
+    MaintenanceJob {
+        BigAuto id PK
+        ForeignKey vehicle FK
+        Char description
+        Char job_type
+        Date scheduled_date
+        Date completed_date
+        Decimal cost
+        Integer mileage_at_service
+        string _more_3_cols
+    }
+    ProductCategory {
+        BigAuto id PK
+        Char name
+        Char code
+        Char description
+        ForeignKey parent FK
+        Boolean is_active
+        DateTime created_at
+    }
+    Brand {
+        BigAuto id PK
+        Char name
+        Char code
+        Char country_of_origin
+        Boolean is_active
+        DateTime created_at
+    }
+    ProductVariant {
+        BigAuto id PK
+        ForeignKey product FK
+        Char name
+        Char sku_suffix
+        JSON attributes
+        Boolean is_active
+        DateTime created_at
+    }
+    Product {
+        BigAuto id PK
+        Char sku
+        Char name
+        Text description
+        ForeignKey brand FK
+        ForeignKey category FK
+        Char unit_of_measure
+        Decimal weight_per_unit
+        string _more_7_cols
+    }
+    LotBatch {
+        BigAuto id PK
+        ForeignKey product FK
+        Char lot_number
+        Char batch_number
+        Date production_date
+        Date expiration_date
+        Integer quantity
+        Char country_of_origin
+        string _more_3_cols
+    }
+    WarehouseZone {
+        BigAuto id PK
+        Char name
+        ForeignKey branch FK
+        Char code
+        Char description
+        Decimal area_sqm
+        Boolean is_active
+        DateTime created_at
+    }
+    Aisle {
+        BigAuto id PK
+        ForeignKey zone FK
+        Char code
+        Decimal length_m
+        Boolean is_active
+        DateTime created_at
+    }
+    Rack {
+        BigAuto id PK
+        ForeignKey aisle FK
+        Integer level
+        Char position
+        Integer capacity_pallets
+        Boolean is_active
+        DateTime created_at
+    }
+    Shelf {
+        BigAuto id PK
+        ForeignKey rack FK
+        Integer level
+        Char position
+        Integer capacity_units
+        Boolean is_active
+        DateTime created_at
+    }
+    StorageLocation {
+        BigAuto id PK
+        ForeignKey zone FK
+        ForeignKey aisle FK
+        ForeignKey rack FK
+        ForeignKey shelf FK
+        Char code
+        Boolean is_active
+        DateTime created_at
+    }
+    InventoryCount {
+        BigAuto id PK
+        Char name
+        ForeignKey branch FK
+        ForeignKey zone FK
+        Date count_date
+        Char status
+        Text notes
+        DateTime created_at
+        string _more_1_cols
+    }
+    InventoryCountLine {
+        BigAuto id PK
+        ForeignKey count FK
+        ForeignKey storage_location FK
+        Integer expected_quantity
+        Integer actual_quantity
+        Integer variance
+        Decimal variance_percentage
+        Char notes
+        string _more_1_cols
+    }
+    StockMovement {
+        BigAuto id PK
+        Char reference_number
+        Char movement_type
+        Char status
+        ForeignKey branch FK
+        ForeignKey created_by FK
+        DateTime created_at
+    }
+    StockMovementLine {
+        BigAuto id PK
+        ForeignKey movement FK
+        ForeignKey product FK
+        ForeignKey storage_location FK
+        Integer quantity
+        Integer previous_quantity
+        Integer new_quantity
+        Decimal unit_cost
+        string _more_1_cols
+    }
+    Reservation {
+        BigAuto id PK
+        Char reservation_id
+        ForeignKey created_by FK
+        DateTime created_at
+        DateTime confirmed_at
+        DateTime cancelled_at
+    }
+    ReservationLine {
+        BigAuto id PK
+        ForeignKey reservation FK
+        ForeignKey product FK
+        ForeignKey storage_location FK
+        Integer quantity_reserved
+        Integer quantity_allocated
+        Char order_ref
+    }
+    InventoryAdjustment {
+        BigAuto id PK
+        Char adjustment_id
+        ForeignKey branch FK
+        Char adjustment_type
+        Char reason
+        Char status
+        ForeignKey adjusted_by FK
+        ForeignKey approved_by FK
+        string _more_2_cols
+    }
+    AdjustmentLine {
+        BigAuto id PK
+        ForeignKey adjustment FK
+        ForeignKey product FK
+        ForeignKey storage_location FK
+        Integer old_quantity
+        Integer new_quantity
+        Char reason_detail
+        Decimal unit_cost
+    }
+    Replenishment {
+        BigAuto id PK
+        Char replenishment_id
+        ForeignKey branch FK
+        Char replenishment_type
+        Char status
+        ForeignKey created_by FK
+        DateTime created_at
+        DateTime completed_at
+    }
+    ReplenishmentLine {
+        BigAuto id PK
+        ForeignKey replenishment FK
+        ForeignKey product FK
+        ForeignKey storage_location FK
+        Integer quantity
+        Char reason
+    }
+    PurchaseOrder {
+        BigAuto id PK
+        Char po_number
+        ForeignKey supplier FK
+        ForeignKey branch FK
+        Char status
+        Date order_date
+        Date expected_delivery
+        Date delivered_date
+        string _more_6_cols
+    }
+    PurchaseOrderLine {
+        BigAuto id PK
+        ForeignKey purchase_order FK
+        ForeignKey product FK
+        Integer quantity_ordered
+        Integer quantity_received
+        Decimal unit_price
+        Decimal total_price
+        Date expected_date
+    }
+    Shipment {
+        BigAuto id PK
+        Char shipment_id
+        ForeignKey customer FK
+        ForeignKey branch FK
+        Char shipment_type
+        Char status
+        ForeignKey vehicle FK
+        ForeignKey route FK
+        string _more_10_cols
+    }
+    ShipmentLine {
+        BigAuto id PK
+        ForeignKey shipment FK
+        ForeignKey product FK
+        Integer quantity
+        Char unit
+        ForeignKey warehouse_location FK
+        Char notes
+    }
+    SalesOrder {
+        BigAuto id PK
+        Char order_number
+        ForeignKey customer FK
+        ForeignKey branch FK
+        Char status
+        Date order_date
+        Date expected_delivery
+        DateTime delivered_date
+        string _more_9_cols
+    }
+    SalesOrderLine {
+        BigAuto id PK
+        ForeignKey sales_order FK
+        ForeignKey product FK
+        Integer quantity
+        Decimal unit_price
+        Decimal total_price
+        ForeignKey warehouse_location FK
+        Char notes
+    }
+    PickingTask {
+        BigAuto id PK
+        Char task_id
+        ForeignKey sales_order FK
+        ForeignKey branch FK
+        Char status
+        Char priority
+        ForeignKey created_by FK
+        DateTime started_at
+        string _more_2_cols
+    }
+    PickingTaskLine {
+        BigAuto id PK
+        ForeignKey picking_task FK
+        ForeignKey product FK
+        Integer quantity_to_pick
+        Integer quantity_picked
+        ForeignKey storage_location FK
+        Char notes
+    }
+    PackingTask {
+        BigAuto id PK
+        Char task_id
+        ForeignKey shipment FK
+        ForeignKey branch FK
+        Char status
+        ForeignKey created_by FK
+        DateTime started_at
+        DateTime completed_at
+        string _more_1_cols
+    }
+    PackingTaskLine {
+        BigAuto id PK
+        ForeignKey packing_task FK
+        ForeignKey product FK
+        Integer quantity_to_pack
+        Integer quantity_packed
+        ForeignKey storage_location FK
+        Char notes
+    }
+    LoadingTask {
+        BigAuto id PK
+        Char task_id
+        ForeignKey shipment FK
+        ForeignKey branch FK
+        Char status
+        ForeignKey created_by FK
+        DateTime started_at
+        DateTime completed_at
+        string _more_1_cols
+    }
+    LoadingTaskLine {
+        BigAuto id PK
+        ForeignKey loading_task FK
+        ForeignKey product FK
+        Integer quantity_to_load
+        Integer quantity_loaded
+        ForeignKey storage_location FK
+        Char notes
+    }
+    DeliveryNote {
+        BigAuto id PK
+        Char delivery_note_id
+        ForeignKey sales_order FK
+        ForeignKey branch FK
+        ForeignKey delivered_by FK
+        DateTime delivery_date
+        Char status
+        Text notes
+        string _more_1_cols
+    }
+    DeliveryNoteLine {
+        BigAuto id PK
+        ForeignKey delivery_note FK
+        ForeignKey product FK
+        Integer quantity_delivered
+        Integer quantity_ordered
+        Char notes
+    }
+    ReturnRequest {
+        BigAuto id PK
+        Char return_id
+        ForeignKey customer FK
+        ForeignKey sales_order FK
+        ForeignKey branch FK
+        Char status
+        Char return_reason
+        Date return_date
+        string _more_3_cols
+    }
+    ReturnLine {
+        BigAuto id PK
+        ForeignKey return_request FK
+        ForeignKey product FK
+        Integer quantity_returned
+        Integer quantity_accepted
+        Integer quantity_rejected
+        Char reason
+        ForeignKey storage_location FK
+        string _more_1_cols
+    }
+    DamageReport {
+        BigAuto id PK
+        Char damage_id
+        ForeignKey branch FK
+        ForeignKey reported_by FK
+        DateTime reported_at
+        Char status
+        Char cause
+        Text notes
+    }
+    DamageLine {
+        BigAuto id PK
+        ForeignKey damage_report FK
+        ForeignKey product FK
+        Integer quantity_damaged
+        ForeignKey storage_location FK
+        Char cause_detail
+        Char notes
+    }
+    Warranty {
+        BigAuto id PK
+        Char warranty_id
+        ForeignKey product FK
+        ForeignKey customer FK
+        ForeignKey branch FK
+        Date purchase_date
+        Date warranty_start
+        Date warranty_end
+        string _more_3_cols
+    }
+    CustomerComplaint {
+        BigAuto id PK
+        Char complaint_id
+        ForeignKey customer FK
+        ForeignKey branch FK
+        ForeignKey product FK
+        Char complaint_type
+        Char status
+        Text description
+        string _more_3_cols
+    }
+    Invoice {
+        BigAuto id PK
+        Char invoice_id
+        ForeignKey sales_order FK
+        ForeignKey purchase_order FK
+        Char invoice_type
+        Date issue_date
+        Date due_date
+        Decimal total_amount
+        string _more_7_cols
+    }
+    InvoiceLine {
+        BigAuto id PK
+        ForeignKey invoice FK
+        Char description
+        Integer quantity
+        Decimal unit_price
+        Decimal total_price
+    }
+    Payment {
+        BigAuto id PK
+        Char payment_id
+        ForeignKey invoice FK
+        Decimal amount
+        Char payment_method
+        Char transaction_id
+        DateTime payment_date
+        ForeignKey branch FK
+        string _more_2_cols
+    }
+    TaxRate {
+        BigAuto id PK
+        Char name
+        Decimal rate
+        Char description
+        Boolean is_active
+        DateTime created_at
+    }
+    TrackingEvent {
+        BigAuto id PK
+        Char tracking_number
+        Char event_type
+        Char description
+        Char location
+        DateTime occurred_at
+        ForeignKey branch FK
+        Char related_entity_type
+        string _more_2_cols
+    }
+    SystemLog {
+        BigAuto id PK
+        Char log_id
+        Char level
+        Text message
+        Char component
+        ForeignKey branch FK
+        ForeignKey user FK
+        DateTime created_at
+    }
+    QualityInspection {
+        BigAuto id PK
+        Char inspection_id
+        ForeignKey branch FK
+        Char inspection_type
+        Char related_entity_type
+        Integer related_entity_id
+        ForeignKey inspected_by FK
+        DateTime inspection_date
+        string _more_3_cols
+    }
+    InspectionLine {
+        BigAuto id PK
+        ForeignKey inspection FK
+        ForeignKey product FK
+        Char test_result
+        Boolean passed
+        Char notes
+    }
+    Audit {
+        BigAuto id PK
+        Char audit_id
+        ForeignKey branch FK
+        Char audit_type
+        ForeignKey auditor FK
+        Date audit_date
+        Char status
+        Text findings
+        string _more_2_cols
+    }
+    Notification {
+        BigAuto id PK
+        ForeignKey recipient FK
+        Char title
+        Text message
+        Char notification_type
+        Boolean is_read
+        Char related_entity_type
+        Integer related_entity_id
+        string _more_1_cols
+    }
+    Announcement {
+        BigAuto id PK
+        Char title
+        Text content
+        Boolean is_active
+        ForeignKey created_by FK
+        DateTime created_at
+        DateTime posted_at
+    }
+    AttendanceRecord {
+        BigAuto id PK
+        Char attendance_type
+        ForeignKey employee FK
+        ForeignKey branch FK
+        DateTime timestamp
+        Char location
+        Char notes
+    }
+    LeaveRequest {
+        BigAuto id PK
+        Char leave_id
+        ForeignKey employee FK
+        Char leave_type
+        Date start_date
+        Date end_date
+        Text reason
+        Char status
+        string _more_3_cols
+    }
+    Tag {
+        BigAuto id PK
+        Char name
+        Char description
+        Char color
+        DateTime created_at
+    }
+    ProductTag {
+        BigAuto id PK
+        ForeignKey product FK
+        ForeignKey tag FK
+    }
+    SystemSetting {
+        BigAuto id PK
+        Char key
+        Text value
+        Char description
+        ForeignKey updated_by FK
+        DateTime updated_at
+    }
+    Permission }o--o{ Role : "permissions"
+    Role }o--o{ UserProfile : "role"
+    Company ||--o{ Branch : "company"
+    Branch ||--o{ Department : "branch"
+    UserProfile |o--o{ Department : "head"
+    UserProfile ||--|| Employee : "user_profile"
+    Branch ||--o{ Employee : "branch"
+    Department |o--o{ Employee : "department"
+    Employee ||--o{ EmployeeSchedule : "employee"
+    Shift ||--o{ EmployeeSchedule : "shift"
+    VehicleType ||--o{ Vehicle : "vehicle_type"
+    Vehicle ||--|| Trailer : "vehicle"
+    Branch ||--o{ Route : "origin_branch"
+    Branch ||--o{ Route : "destination_branch"
+    Route ||--o{ RouteStop : "route"
+    Vehicle ||--o{ Trip : "vehicle"
+    Route ||--o{ Trip : "route"
+    Employee ||--o{ Trip : "driver"
+    Trailer |o--o{ Trip : "trailer"
+    Employee ||--o{ DriverAssignment : "employee"
+    Trip ||--o{ DriverAssignment : "trip"
+    Trip ||--o{ FuelRecord : "trip"
+    Vehicle ||--o{ MaintenanceJob : "vehicle"
+    ProductCategory |o--o{ ProductCategory : "parent"
+    Product |o--o{ ProductVariant : "product"
+    Brand |o--o{ Product : "brand"
+    ProductCategory ||--o{ Product : "category"
+    Product ||--o{ LotBatch : "product"
+    Branch ||--o{ WarehouseZone : "branch"
+    WarehouseZone ||--o{ Aisle : "zone"
+    Aisle ||--o{ Rack : "aisle"
+    Rack ||--o{ Shelf : "rack"
+    WarehouseZone ||--o{ StorageLocation : "zone"
+    Aisle ||--o{ StorageLocation : "aisle"
+    Rack ||--o{ StorageLocation : "rack"
+    Shelf ||--o{ StorageLocation : "shelf"
+    Branch ||--o{ InventoryCount : "branch"
+    WarehouseZone |o--o{ InventoryCount : "zone"
+    InventoryCount ||--o{ InventoryCountLine : "count"
+    StorageLocation ||--o{ InventoryCountLine : "storage_location"
+    UserProfile |o--o{ InventoryCountLine : "checked_by"
+    Branch ||--o{ StockMovement : "branch"
+    UserProfile |o--o{ StockMovement : "created_by"
+    StockMovement ||--o{ StockMovementLine : "movement"
+    Product ||--o{ StockMovementLine : "product"
+    StorageLocation ||--o{ StockMovementLine : "storage_location"
+    UserProfile |o--o{ Reservation : "created_by"
+    Reservation ||--o{ ReservationLine : "reservation"
+    Product ||--o{ ReservationLine : "product"
+    StorageLocation ||--o{ ReservationLine : "storage_location"
+    Branch ||--o{ InventoryAdjustment : "branch"
+    UserProfile ||--o{ InventoryAdjustment : "adjusted_by"
+    UserProfile |o--o{ InventoryAdjustment : "approved_by"
+    InventoryAdjustment ||--o{ AdjustmentLine : "adjustment"
+    Product ||--o{ AdjustmentLine : "product"
+    StorageLocation ||--o{ AdjustmentLine : "storage_location"
+    Branch ||--o{ Replenishment : "branch"
+    UserProfile |o--o{ Replenishment : "created_by"
+    Replenishment ||--o{ ReplenishmentLine : "replenishment"
+    Product ||--o{ ReplenishmentLine : "product"
+    StorageLocation ||--o{ ReplenishmentLine : "storage_location"
+    Supplier ||--o{ PurchaseOrder : "supplier"
+    Branch ||--o{ PurchaseOrder : "branch"
+    UserProfile |o--o{ PurchaseOrder : "created_by"
+    PurchaseOrder ||--o{ PurchaseOrderLine : "purchase_order"
+    Product ||--o{ PurchaseOrderLine : "product"
+    Customer ||--o{ Shipment : "customer"
+    Branch ||--o{ Shipment : "branch"
+    Vehicle |o--o{ Shipment : "vehicle"
+    Route |o--o{ Shipment : "route"
+    UserProfile |o--o{ Shipment : "created_by"
+    Shipment ||--o{ ShipmentLine : "shipment"
+    Product ||--o{ ShipmentLine : "product"
+    StorageLocation |o--o{ ShipmentLine : "warehouse_location"
+    Customer ||--o{ SalesOrder : "customer"
+    Branch ||--o{ SalesOrder : "branch"
+    UserProfile |o--o{ SalesOrder : "created_by"
+    SalesOrder ||--o{ SalesOrderLine : "sales_order"
+    Product ||--o{ SalesOrderLine : "product"
+    StorageLocation |o--o{ SalesOrderLine : "warehouse_location"
+    SalesOrder ||--o{ PickingTask : "sales_order"
+    Branch ||--o{ PickingTask : "branch"
+    UserProfile |o--o{ PickingTask : "created_by"
+    PickingTask ||--o{ PickingTaskLine : "picking_task"
+    Product ||--o{ PickingTaskLine : "product"
+    StorageLocation |o--o{ PickingTaskLine : "storage_location"
+    Shipment ||--o{ PackingTask : "shipment"
+    Branch ||--o{ PackingTask : "branch"
+    UserProfile |o--o{ PackingTask : "created_by"
+    PackingTask ||--o{ PackingTaskLine : "packing_task"
+    Product ||--o{ PackingTaskLine : "product"
+    StorageLocation |o--o{ PackingTaskLine : "storage_location"
+    Shipment ||--o{ LoadingTask : "shipment"
+    Branch ||--o{ LoadingTask : "branch"
+    UserProfile |o--o{ LoadingTask : "created_by"
+    LoadingTask ||--o{ LoadingTaskLine : "loading_task"
+    Product ||--o{ LoadingTaskLine : "product"
+    StorageLocation |o--o{ LoadingTaskLine : "storage_location"
+    SalesOrder ||--o{ DeliveryNote : "sales_order"
+    Branch ||--o{ DeliveryNote : "branch"
+    UserProfile |o--o{ DeliveryNote : "delivered_by"
+    DeliveryNote ||--o{ DeliveryNoteLine : "delivery_note"
+    Product ||--o{ DeliveryNoteLine : "product"
+    Customer ||--o{ ReturnRequest : "customer"
+    SalesOrder |o--o{ ReturnRequest : "sales_order"
+    Branch ||--o{ ReturnRequest : "branch"
+    UserProfile |o--o{ ReturnRequest : "processed_by"
+    ReturnRequest ||--o{ ReturnLine : "return_request"
+    Product ||--o{ ReturnLine : "product"
+    StorageLocation |o--o{ ReturnLine : "storage_location"
+    Branch ||--o{ DamageReport : "branch"
+    UserProfile ||--o{ DamageReport : "reported_by"
+    DamageReport ||--o{ DamageLine : "damage_report"
+    Product ||--o{ DamageLine : "product"
+    StorageLocation |o--o{ DamageLine : "storage_location"
+    Product ||--o{ Warranty : "product"
+    Customer |o--o{ Warranty : "customer"
+    Branch ||--o{ Warranty : "branch"
+    Customer ||--o{ CustomerComplaint : "customer"
+    Branch ||--o{ CustomerComplaint : "branch"
+    Product |o--o{ CustomerComplaint : "product"
+    UserProfile |o--o{ CustomerComplaint : "resolved_by"
+    SalesOrder |o--o{ Invoice : "sales_order"
+    PurchaseOrder |o--o{ Invoice : "purchase_order"
+    Branch ||--o{ Invoice : "branch"
+    TaxRate |o--o{ Invoice : "tax_rate"
+    UserProfile |o--o{ Invoice : "created_by"
+    Invoice ||--o{ InvoiceLine : "invoice"
+    Invoice ||--o{ Payment : "invoice"
+    Branch ||--o{ Payment : "branch"
+    UserProfile ||--o{ Payment : "recorded_by"
+    Branch |o--o{ TrackingEvent : "branch"
+    Branch |o--o{ SystemLog : "branch"
+    UserProfile |o--o{ SystemLog : "user"
+    Branch ||--o{ QualityInspection : "branch"
+    UserProfile ||--o{ QualityInspection : "inspected_by"
+    QualityInspection ||--o{ InspectionLine : "inspection"
+    Product ||--o{ InspectionLine : "product"
+    Branch ||--o{ Audit : "branch"
+    UserProfile ||--o{ Audit : "auditor"
+    UserProfile ||--o{ Notification : "recipient"
+    UserProfile |o--o{ Announcement : "created_by"
+    UserProfile }o--o{ Announcement : "target_audience"
+    Employee ||--o{ AttendanceRecord : "employee"
+    Branch ||--o{ AttendanceRecord : "branch"
+    Employee ||--o{ LeaveRequest : "employee"
+    UserProfile |o--o{ LeaveRequest : "approved_by"
+    Product ||--o{ ProductTag : "product"
+    Tag ||--o{ ProductTag : "tag"
+    UserProfile |o--o{ SystemSetting : "updated_by"

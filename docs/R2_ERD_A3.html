@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>R2: Enterprise WMS ERD — A3 Landscape (76 Entities, 150 Relationships)</title>
+<style>
+  @page { size: A3 landscape; margin: 8mm; }
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; margin: 0; padding: 0; background: #fff; color: #0f172a; font-size: 7pt; }
+
+  .page-1 { break-after: page; page-break-after: always; }
+  .page-2 { break-after: page; page-break-after: always; }
+  .page-3 { break-before: page; page-break-before: always; }
+
+  .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #1e293b; padding-bottom: 4px; margin-bottom: 6px; }
+  .header h1 { margin: 0; font-size: 13pt; color: #0f172a; }
+  .header .meta { font-size: 8pt; color: #475569; text-align: right; }
+  .sub-hdr { font-size: 10.5pt; font-weight: 700; color: #0f172a; border-bottom: 1.5px solid #cbd5e1; padding-bottom: 3px; margin-bottom: 6px; display: flex; justify-content: space-between; }
+
+  .legend-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 4px; padding: 6px; }
+  .legend-item { font-size: 7.5pt; line-height: 1.35; }
+  .legend-item b { color: #1e3a8a; }
+
+  /* Page 2: 3-column CSS Grid for all 76 entities (zero clipping) */
+  .domains-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; align-items: start; }
+  .domain-col { display: flex; flex-direction: column; gap: 6px; }
+  .domain-box { border: 1.5px solid #cbd5e1; border-radius: 5px; padding: 4px; break-inside: avoid; page-break-inside: avoid; }
+  .domain-hdr { font-weight: 700; font-size: 8pt; margin-bottom: 3px; text-transform: uppercase; letter-spacing: 0.2px; }
+  .entity-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; }
+  .entity-card { background: #fff; border: 1px solid #cbd5e1; border-radius: 3px; break-inside: avoid; page-break-inside: avoid; }
+  .entity-title { color: #fff; font-weight: 700; padding: 2px 3px; font-size: 6.5pt; line-height: 1.15; word-break: break-word; }
+  .entity-title span { font-weight: 400; opacity: 0.9; font-size: 5.8pt; display: block; }
+  .entity-card ul { list-style: none; margin: 0; padding: 2px 3px; }
+  .entity-card li { font-size: 6pt; line-height: 1.2; word-break: break-word; }
+  .entity-card li.more { color: #64748b; font-style: italic; }
+  .tag { display: inline-block; font-size: 5.2pt; font-weight: 700; padding: 0 2px; border-radius: 2px; margin-right: 2px; }
+  .tag.pk { background: #fef08a; color: #854d0e; }
+  .tag.fk { background: #dbeafe; color: #1e40af; }
+
+  /* Page 3: 3-column table for all 150 relationships */
+  .rel-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; align-items: start; }
+  table { width: 100%; border-collapse: collapse; font-size: 6.2pt; }
+  th, td { border: 1px solid #cbd5e1; padding: 1.5px 3px; text-align: left; word-break: break-word; }
+  th { background: #e2e8f0; font-weight: 700; }
+</style>
+</head>
+<body>
+  <!-- PAGE 1: Chen / Elmasri Core ERD + Legend -->
+  <div class="page-1">
+    <div class="header">
+      <div>
+        <h1>R2: Enterprise Warehouse &amp; Logistics Management System — Entity-Relationship Diagram</h1>
+        <div>CNC 314 Database Systems (E-JUST, Dr. Mohamed Issa) &bull; <b>76 Entities</b> &bull; <b>150 Relationships</b> &bull; A3 Landscape (420mm &times; 297mm)</div>
+      </div>
+      <div class="meta">
+        <div>Page 1 of 3: Chen / Elmasri Core Notation (Lecture #03)</div>
+        <div>Mermaid Source: <code>docs/R2_ERD.mmd</code></div>
+      </div>
+    </div>
+
+    <svg viewBox="0 0 1200 540" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" style="background:#ffffff;border:1px solid #cbd5e1;border-radius:6px;margin-bottom:8px;">
+  <defs>
+    <style>
+      .ent { fill:#eff6ff; stroke:#1d4ed8; stroke-width:2; }
+      .weak { fill:#fffbeb; stroke:#b45309; stroke-width:2; }
+      .dia { fill:#f0fdf4; stroke:#15803d; stroke-width:1.8; }
+      .attr { fill:#f8fafc; stroke:#475569; stroke-width:1.3; }
+      .attr-der { fill:#f8fafc; stroke:#475569; stroke-width:1.3; stroke-dasharray:4,3; }
+      .lbl { font-family:'Segoe UI',Arial,sans-serif; font-size:11px; font-weight:700; fill:#0f172a; text-anchor:middle; dominant-baseline:central; }
+      .albl { font-family:'Segoe UI',Arial,sans-serif; font-size:9.5px; fill:#1e293b; text-anchor:middle; dominant-baseline:central; }
+      .pk { text-decoration:underline; font-weight:700; }
+      .mm { font-family:'Segoe UI',Arial,sans-serif; font-size:9px; font-weight:700; fill:#1e3a8a; }
+      .ln { stroke:#334155; stroke-width:1.4; fill:none; }
+      .tot { stroke:#334155; stroke-width:4.2; fill:none; }
+      .tot-in { stroke:#ffffff; stroke-width:1.4; fill:none; }
+    </style>
+  </defs>
+
+  <text x="18" y="20" font-family="Segoe UI,Arial,sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Chen / Elmasri Core ERD (12 Core Entities — Lecture #03 Notation)</text>
+
+  <!-- ==================== ROW 1 EDGES (y=95) ==================== -->
+  <!-- Company (x=150) -> has (205..265) -> Branch (x=320) -->
+  <line x1="150" y1="95" x2="205" y2="95" class="ln"/>
+  <line x1="265" y1="95" x2="320" y2="95" class="tot"/><line x1="265" y1="95" x2="320" y2="95" class="tot-in"/>
+  <text x="163" y="86" class="mm">(0,N)</text><text x="282" y="86" class="mm">(1,1)</text>
+
+  <!-- Branch (x=430) -> contains (490..550) -> WarehouseZone (x=610) -->
+  <line x1="430" y1="95" x2="490" y2="95" class="ln"/>
+  <line x1="550" y1="95" x2="610" y2="95" class="tot"/><line x1="550" y1="95" x2="610" y2="95" class="tot-in"/>
+  <text x="445" y="86" class="mm">(0,N)</text><text x="568" y="86" class="mm">(1,1)</text>
+
+  <!-- WarehouseZone (x=730) -> holds (790..850) -> StorageLocation (x=910) -->
+  <line x1="730" y1="95" x2="790" y2="95" class="ln"/>
+  <line x1="850" y1="95" x2="910" y2="95" class="tot"/><line x1="850" y1="95" x2="910" y2="95" class="tot-in"/>
+  <text x="745" y="86" class="mm">(0,N)</text><text x="868" y="86" class="mm">(1,1)</text>
+
+  <!-- ==================== ROW 1 -> ROW 2 CONNECTOR ==================== -->
+  <!-- Branch (cx=375, y=115) -> fulfills (cy=165) -> SalesOrder (cx=375, y=220) -->
+  <line x1="375" y1="115" x2="375" y2="145" class="ln"/>
+  <line x1="375" y1="185" x2="375" y2="220" class="tot"/><line x1="375" y1="185" x2="375" y2="220" class="tot-in"/>
+  <text x="383" y="133" class="mm">(0,N)</text><text x="383" y="207" class="mm">(1,1)</text>
+
+  <!-- ==================== ROW 2 EDGES (y=240) ==================== -->
+  <!-- Customer (x=150) -> places (205..265) -> SalesOrder (x=320) -->
+  <line x1="150" y1="240" x2="205" y2="240" class="ln"/>
+  <line x1="265" y1="240" x2="320" y2="240" class="tot"/><line x1="265" y1="240" x2="320" y2="240" class="tot-in"/>
+  <text x="163" y="231" class="mm">(0,N)</text><text x="282" y="231" class="mm">(1,1)</text>
+
+  <!-- SalesOrder (x=430) -> includes [double diamond] (485..555) -> SalesOrderLine [weak] (x=610) -->
+  <line x1="430" y1="240" x2="485" y2="240" class="tot"/><line x1="430" y1="240" x2="485" y2="240" class="tot-in"/>
+  <line x1="555" y1="240" x2="610" y2="240" class="tot"/><line x1="555" y1="240" x2="610" y2="240" class="tot-in"/>
+  <text x="444" y="230" class="mm">(1,N)</text><text x="570" y="230" class="mm">(1,1)</text>
+
+  <!-- SalesOrderLine (x=730) -> orders (790..850) -> Product (x=910) -->
+  <line x1="730" y1="240" x2="790" y2="240" class="tot"/><line x1="730" y1="240" x2="790" y2="240" class="tot-in"/>
+  <line x1="850" y1="240" x2="910" y2="240" class="ln"/>
+  <text x="745" y="230" class="mm">(1,1)</text><text x="868" y="230" class="mm">(0,N)</text>
+
+  <!-- ==================== ROW 2 -> ROW 3 CONNECTOR (Product -> ProductCategory) ==================== -->
+  <!-- Product (cx=970, y=260) -> in_cat (cy=318) -> ProductCategory (cx=970, y=380) -->
+  <line x1="970" y1="260" x2="970" y2="298" class="tot"/><line x1="970" y1="260" x2="970" y2="298" class="tot-in"/>
+  <line x1="970" y1="338" x2="970" y2="380" class="ln"/>
+  <text x="979" y="282" class="mm">(1,1)</text><text x="979" y="362" class="mm">(0,N)</text>
+
+  <!-- Recursive Diamond on ProductCategory (x=1030 -> has_parent at cx=1120, cy=400) -->
+  <polyline points="1030,388 1120,388 1120,380" class="ln"/>
+  <polyline points="1030,412 1120,412 1120,420" class="ln"/>
+  <text x="1042" y="381" class="mm">parent (0,N)</text>
+  <text x="1042" y="426" class="mm">child (0,1)</text>
+
+  <!-- ==================== ROW 3 EDGES (y=400) ==================== -->
+  <!-- Supplier (x=150) -> supplies (205..265) -> PurchaseOrder (x=320) -->
+  <line x1="150" y1="400" x2="205" y2="400" class="ln"/>
+  <line x1="265" y1="400" x2="320" y2="400" class="tot"/><line x1="265" y1="400" x2="320" y2="400" class="tot-in"/>
+  <text x="163" y="391" class="mm">(0,N)</text><text x="282" y="391" class="mm">(1,1)</text>
+
+  <!-- PurchaseOrder (x=430) -> bills (490..550) -> Invoice (x=610) -->
+  <line x1="430" y1="400" x2="490" y2="400" class="ln"/>
+  <line x1="550" y1="400" x2="610" y2="400" class="ln"/>
+  <text x="445" y="391" class="mm">(0,N)</text><text x="568" y="391" class="mm">(0,1)</text>
+
+  <!-- SalesOrder (x=405, y=260) -> generates (cx=520, cy=325) -> Invoice (x=640, y=380) -->
+  <polyline points="405,260 405,325 485,325" class="ln"/>
+  <polyline points="555,325 640,325 640,380" class="ln"/>
+  <text x="412" y="317" class="mm">(0,N)</text><text x="615" y="317" class="mm">(0,1)</text>
+
+  <!-- ==================== ENTITIES ==================== -->
+  <rect x="40" y="75" width="110" height="40" rx="3" class="ent"/><text x="95" y="95" class="lbl">Company</text>
+  <rect x="320" y="75" width="110" height="40" rx="3" class="ent"/><text x="375" y="95" class="lbl">Branch</text>
+  <rect x="610" y="75" width="120" height="40" rx="3" class="ent"/><text x="670" y="95" class="lbl">WarehouseZone</text>
+  <rect x="910" y="75" width="120" height="40" rx="3" class="ent"/><text x="970" y="95" class="lbl">StorageLocation</text>
+
+  <rect x="40" y="220" width="110" height="40" rx="3" class="ent"/><text x="95" y="240" class="lbl">Customer</text>
+  <rect x="320" y="220" width="110" height="40" rx="3" class="ent"/><text x="375" y="240" class="lbl">SalesOrder</text>
+  <!-- Weak Entity: Double Rectangle -->
+  <rect x="610" y="220" width="120" height="40" rx="3" class="weak"/>
+  <rect x="614" y="224" width="112" height="32" rx="2" class="weak"/>
+  <text x="670" y="240" class="lbl">SalesOrderLine</text>
+  <rect x="910" y="220" width="120" height="40" rx="3" class="ent"/><text x="970" y="240" class="lbl">Product</text>
+
+  <rect x="40" y="380" width="110" height="40" rx="3" class="ent"/><text x="95" y="400" class="lbl">Supplier</text>
+  <rect x="320" y="380" width="110" height="40" rx="3" class="ent"/><text x="375" y="400" class="lbl">PurchaseOrder</text>
+  <rect x="610" y="380" width="120" height="40" rx="3" class="ent"/><text x="670" y="400" class="lbl">Invoice</text>
+  <rect x="910" y="380" width="120" height="40" rx="3" class="ent"/><text x="970" y="400" class="lbl">ProductCategory</text>
+
+  <!-- ==================== DIAMONDS ==================== -->
+  <polygon points="235,75 265,95 235,115 205,95" class="dia"/><text x="235" y="95" class="albl">has</text>
+  <polygon points="520,75 550,95 520,115 490,95" class="dia"/><text x="520" y="95" class="albl">contains</text>
+  <polygon points="820,75 850,95 820,115 790,95" class="dia"/><text x="820" y="95" class="albl">holds</text>
+  <polygon points="375,145 410,165 375,185 340,165" class="dia"/><text x="375" y="165" class="albl">fulfills</text>
+
+  <polygon points="235,220 265,240 235,260 205,240" class="dia"/><text x="235" y="240" class="albl">places</text>
+  <!-- Identifying Double Diamond -->
+  <polygon points="520,217 555,240 520,263 485,240" class="dia"/>
+  <polygon points="520,222 548,240 520,258 492,240" class="dia"/>
+  <text x="520" y="240" class="albl">includes</text>
+  <polygon points="820,220 850,240 820,260 790,240" class="dia"/><text x="820" y="240" class="albl">orders</text>
+
+  <polygon points="235,380 265,400 235,420 205,400" class="dia"/><text x="235" y="400" class="albl">supplies</text>
+  <polygon points="520,380 550,400 520,420 490,400" class="dia"/><text x="520" y="400" class="albl">bills</text>
+  <polygon points="520,305 555,325 520,345 485,325" class="dia"/><text x="520" y="325" class="albl">generates</text>
+  <polygon points="970,298 1005,318 970,338 935,318" class="dia"/><text x="970" y="318" class="albl">in_cat</text>
+  <polygon points="1120,380 1160,400 1120,420 1080,400" class="dia"/><text x="1120" y="400" class="albl">has_parent</text>
+
+  <!-- ==================== ATTRIBUTE OVALS ==================== -->
+  <!-- Key Attribute: Company.code -->
+  <line x1="95" y1="75" x2="95" y2="52" class="ln"/>
+  <ellipse cx="95" cy="40" rx="40" ry="12" class="attr"/><text x="95" y="40" class="albl pk">code (PK)</text>
+
+  <!-- Key Attribute: Product.sku -->
+  <line x1="955" y1="220" x2="940" y2="188" class="ln"/>
+  <ellipse cx="935" cy="176" rx="38" ry="12" class="attr"/><text x="935" y="176" class="albl pk">sku (PK)</text>
+
+  <!-- Multivalued Attribute (Double Oval): Product.tags -->
+  <line x1="1005" y1="220" x2="1035" y2="188" class="ln"/>
+  <ellipse cx="1045" cy="176" rx="38" ry="13" class="attr"/>
+  <ellipse cx="1045" cy="176" rx="34" ry="9.5" class="attr"/><text x="1045" y="176" class="albl">tags (MV)</text>
+
+  <!-- Derived Attribute (Dashed Oval): SalesOrder.total_amount -->
+  <line x1="340" y1="260" x2="315" y2="292" class="ln"/>
+  <ellipse cx="305" cy="304" rx="54" ry="13" class="attr-der"/><text x="305" y="304" class="albl">total_amount (Der.)</text>
+
+  <!-- Composite Attribute: Customer.address -> street, city, country -->
+  <line x1="95" y1="260" x2="95" y2="282" class="ln"/>
+  <ellipse cx="95" cy="294" rx="44" ry="12" class="attr"/><text x="95" y="294" class="albl">address</text>
+  <line x1="65" y1="302" x2="42" y2="328" class="ln"/>
+  <ellipse cx="38" cy="340" rx="28" ry="11" class="attr"/><text x="38" y="340" class="albl">street</text>
+  <line x1="95" y1="306" x2="95" y2="328" class="ln"/>
+  <ellipse cx="95" cy="340" rx="24" ry="11" class="attr"/><text x="95" y="340" class="albl">city</text>
+  <line x1="125" y1="302" x2="152" y2="328" class="ln"/>
+  <ellipse cx="155" cy="340" rx="30" ry="11" class="attr"/><text x="155" y="340" class="albl">country</text>
+</svg>
+
+    <div class="legend-bar">
+      <div class="legend-item"><b>Strong vs. Weak Entities:</b> Single rectangle = Strong (<code>SalesOrder</code>, <code>Product</code>, <code>Invoice</code>); Double rectangle + double diamond = Weak / Identifying (<code>SalesOrderLine</code> via <code>includes</code>).</div>
+      <div class="legend-item"><b>Attributes (Ovals):</b> Underlined = Key (<code>code</code>, <code>sku</code>); Branching = Composite (<code>address &rarr; street, city, country</code>); Double oval = Multivalued (<code>tags</code>); Dashed oval = Derived (<code>total_amount</code>).</div>
+      <div class="legend-item"><b>Recursive Relationship:</b> <code>ProductCategory</code> &harr; <code>has_parent</code> diamond with role edges <code>parent (0,N)</code> and <code>child (0,1)</code>.</div>
+      <div class="legend-item"><b>Participation &amp; (min, max):</b> Double line = Total participation (<code>min = 1</code>, e.g., <code>(1,1)</code> or <code>(1,N)</code>); Single line = Partial participation (<code>min = 0</code>, e.g., <code>(0,1)</code> or <code>(0,N)</code>).</div>
+    </div>
+  </div>
+
+  <!-- PAGE 2: Complete 76-Entity Domain Map -->
+  <div class="page-2">
+    <div class="sub-hdr">
+      <span>Complete 76-Entity Schema Map Across 7 Operational Domains</span>
+      <span>Page 2 of 3 &bull; Zero Attribute Clipping</span>
+    </div>
+    <div class="domains-grid-3">
+      <div class="domain-col"><div class="domain-box" style="border-color:#1d4ed8; background:#eff6ff;">
+      <div class="domain-hdr" style="color:#1d4ed8;">Inventory &amp; Catalog (17)</div>
+      <div class="entity-grid"><div class="entity-card">
+              <div class="entity-title" style="background:#1d4ed8;">Product <span>(products)</span></div>
+              <ul><li><span class="tag pk">PK</span><code>id</code></li><li><code>sku</code></li><li><code>name</code></li><li><code>description</code></li><li class="more">+11 cols</li></ul>
+            </div><div class="entity-card">
+              <div class="entity-title" style="background:#1d4ed8;">ProductCategory <span>(product_categories)</span></div>
+              <ul><li><span class="tag pk">PK</span><code>id</code></li><li><code>name</code></li><li><code>code</code></li><li><code>description</code></li><li class="more">+3 cols</li></ul>
+            </div><div class="entity-card">
+              <div class="entity-title" style="background:#1d4ed8;">Brand <span>(brands)</span></div>
+              <ul><li><span class="tag pk">PK</span><code>id</code></li><li><code>name</code></li><li><code>code</code></li><li><code>country_of_origin</code></li><li class="more">+2 cols</li></ul>
+            </div><div class="entity-card">
+              <div class="entity-title" style="background:#1d4ed8;">ProductVariant <span>(product_variants)</span></div>
+              <ul><li><span class="tag pk">PK</span><code>id</code></li><li><span class="tag fk">FK</span><code>product</code></li><li><code>name</code></li><li><code>sku_suffix</code></li><li class="more">+3 cols</li></ul>
+            </div><div class="entity-card">
+              <div class="entity-title" style="background:#1d4ed8;">LotBatch <span>(lots_batches)</span></div>
+              <ul><li><span class="tag pk">PK</span><code>id</code></li><li><span class="tag fk">FK</span><code>product</code></li><li><code>lot_number</code></li><li><code>batch_number</code></li><li class="more">+7 cols</li></ul>
+            </div><div class="entity-card">
+              <div class="entity-title" style="background:#1d4ed8;">Tag <span>(tags)</span></div>
+              <ul><li><span class="tag pk">PK</span><code>id</code></li><li><code>name</code></li><li><code>description</code></li><li><code>color</code></li><li class="more">+1 cols</li></ul>
+            </div><div class="entity-card">
+              <div class="entity-title" style="background:#1d4ed8;">ProductTag <span>(product_tags)</span></div>
+              <ul><li><span class="tag pk">PK</span><code>id</code></li><li><span class="tag fk">FK</span><code>product</code></li><li><span class="tag fk">FK</span><code>tag</code></li></ul>
+            </div><div class="entity-card">
+              <div class="entity-title" style="background:#1d4ed8;">InventoryCount <span>(inventory_counts)</span></div>
+              <ul><li><span class="tag pk">PK</span><code>id</code></li><li><code>name</code></li><li><span class="tag fk">FK</span><code>branch</code></li><li><span class="tag fk">FK</span><code>zone</code></li><li class="more">+5 cols</li></ul>
+            </div><div class="entity-card">
+              <div class="entity-title" style="background:#1d4ed8;">InventoryCountLine <span>(inventory_count_lines)</span></div>
+              <ul><li><span class="tag pk">PK</span><code>id</code></li><li><span class="tag fk">FK</span><code>count</code></li><li><span class="tag fk">FK</span><code>storage_location</code></li><li><code>expected_quantity</code></li><li class="more">+5 cols</li></ul>
+            </div><div class="entity-card">
+              <div class="entity-title" style="background:#1d4ed8;">StockMovement <span>(stock_movements)</span></div>
+              <ul><li><span class="tag pk">PK</span><code>id</code></li><li><code>reference_number</code></li><li><code>movement_type</code></li><li><code>status</code></li><li class="more">+3 cols</li></ul>
+            </div><div class="entity-card">
+              <div class="entity-title" style="background:#1d4ed8;">StockMovementLine <span>(stock_movement_lines)</span></div>
+              <ul><li><span class="tag pk">PK</span><code>id</code></li><li><span class="tag fk">FK</span><code>movement</code></li><li><span class="tag fk">FK</span><code>product</code></li><li><span class="tag fk">FK</span><code>storage_location</code></li><li class="more">+5 cols</li></ul>
+            </div><div class="entity-card">
+              <div class="entity-title" style="background:#1d4ed8;">Reservation <span>(reservations)</span></div>
+              <ul><li><span class="tag pk">PK</span><code>id</code></li><li><code>reservation_id</code></li><li><span class="tag fk">FK</span><code>created_by</code></li><li><code>created_at</code></li><li class="more">+2 cols</li></ul>
+            </div><div class="entity-card">
+              <div class="entity-title" style="background:#1d4ed8;">ReservationLine <span>(reservation_lines)</span></div>
+              <ul><li><span class="tag pk">PK</span><code>id</code></li><li><span class="tag fk">FK</span><code>reservation</code></li><li><span class="tag fk">FK</span><code>product</code></li><li><span class="tag fk">FK</span><code>storage_location</code></li><li class="more">+3 cols</li></ul>
+            </div><div class="entity-card">
+              <div class="entity-title" style="background:#1d4ed8;">InventoryAdjustment <span>(inventory_adjustments)</span></div>
+              <ul><li><span class="tag pk">PK</span><code>id</code></li><li><code>adjustment_id</code></li><li><span class="tag fk">FK</span><code>branch</code></li><li><code>adjustment_type</code></li><li class="more">+6 cols</li></ul>
+            </div><div class="entity-card">
+              <div class="entity-title" style="background:#1d4ed8;">AdjustmentLine <span>(adjustment_lines)</span></div>
+              <ul><li><span class="tag pk">PK</span><code>id</code></li><li><span class="tag fk">FK</span><code>adjustment</code></li><li><span class="tag fk">FK</span><code>product</code></li><li><span class="tag fk">FK</span><code>storage_location</code></li><li class="more">+4 cols</li></ul>
+            </div><div class="entity-card">
+              <div class="entity-title" style="background:#1d4ed8;">Replenishment <span>(replenishments)</span></div>
+              <ul><li><span class="tag pk">PK</span><code>id</code></li><li><code>replenishment_id</code></li><li><span class="tag fk">FK</span><code>branch</code></li><li><code>replenishment_type</code></li><li class="more">+4 cols</li></ul>
+            </div><div class="entity-card">
+              <div class="entity-title" style="background:#1d4ed8;">ReplenishmentLine <span>(replenishment_lines)</span></div>
+              <ul><li><span class="tag pk">PK</span><code>id</code></li><li><span class="tag fk">FK</span><code>replenishment</code></li><li><span class="tag fk">FK</span><code>product</code></li><li><span class="tag fk">FK</span><code>storage_location</code></li><li class="more">+2 cols</li></ul>
+            </div></div>
+    </div><div class="domain-box" style="border-color:#0284c7; background:#f0f9ff;">
+      <div class="domain-hdr" style="color:#0284c7;">Warehouses &amp; Storage (8)</div>
+      <div class="entity-grid"><div class="entity-card">
+              <div class="entity-title" style="background:#0284c7;">Company <span>(companies)</span></div>
+              <ul><li><span class="tag pk">PK</span><code>id</code></li><li><code>name</code></li><li><code>code</code></li><li><code>description</code></li><li class="more">+6 cols</li></ul>
+            </div><div class="entity-card">
+              <div class="entity-title" style="background:#0284c7;">Branch <span>(branches)</span></div>
+              <ul><li><span class="tag pk">PK</span><code>id</code></li><li><code>name</code></li><li><span class="tag fk">FK</span><code>company</code></li><li><code>code</code></li><li class="more">+5 cols</li></ul>
+            </div><div class="entity-card">
+              <div class="entity-title" style="background:#0284c7;">Department <span>(departments)</span></div>
+              <ul><li><span class="tag pk">PK</span><code>id</code></li><li><code>name</code></li><li><span class="tag fk">FK</span><code>branch</code></li><li><code>code</code></li><li class="more">+4 cols</li></ul>
+            </div><div class="entity-card">
+              <div class="entity-title" style="background:#0284c7;">WarehouseZone <span>(warehouse_zones)</span></div>
+              <ul><li><span class="tag pk">PK</span><code>id</code></li><li><code>name</code></li><li><span class="tag fk">FK</span><code>branch</code></li><li><code>code</code></li><li class="more">+4 cols</li></ul>
+            </div><div class="entity-card">
+              <div class="entity-title" style="background:#0284c7;">Aisle <span>(aisles)</span></div>
+              <ul><li><span class="tag pk">PK</span><code>id</code></li><li><span class="tag fk">FK</span><code>zone</code></li><li><code>code</code></li><li><code>length_m</code></li><li class="more">+2 cols</li></ul>
+            </div><div class="entity-card">
+              <div class="entity-title" style="background:#0284c7;">Rack <span>(racks)</span></div>
+              <ul><li><span class="tag pk">PK</span><code>id</code></li><li><span class="tag fk">FK</span><code>aisle</code></li><li><code>level</code></li><li><code>position</code></li><li class="more">+3 cols</li></ul>
+            </div><div class="entity-card">
+              <div class="entity-title" style="background:#0284c7;">Shelf <span>(shelves)</span></div>
+              <ul><li><span class="tag pk">PK</span><code>id</code></li><li><span class="tag fk">FK</span><code>rack</code></li><li><code>level</code></li><li><code>position</code></li><li class="more">+3 cols</li></ul>
+            </div><div class="entity-card">
+              <div class="entity-title" style="background:#0284c7;">StorageLocation <span>(storage_locations)</span></div>
+              <ul><li><span class="tag pk">PK</span><code>id</code></li><li><span class="tag fk">FK</span><code>zone</code></li><li><span class="tag fk">FK</span><code>aisle</code></li><li><span class="tag fk">FK</span><code>rack</code></li><li class="more">+4 cols</li></ul>
+            </div></div>
+    </div></div><div class="domain-col"><div class="domain-box" style="border-color:#b45309; background:#fffbeb;">
+      <div class="domain-hdr" style="color:#b45309;">Outbound &amp; Fulfillment (13)</div>
+      <div class="entity-grid"><div class="entity-card">
+              <div class="entity-title" style="background:#b45309;">Customer <span>(customers)</span></div>
+              <ul><li><span class="tag pk">PK</span><code>id</code></li><li><code>name</code></li><li><code>code</code></li><li><code>description</code></li><li class="more">+8 cols</li></ul>
+            </div><div class="entity-card">
+              <div class="entity-title" style="background:#b45309;">SalesOrder <span>(sales_orders)</span></div>
+              <ul><li><span class="tag pk">PK</span><code>id</code></li><li><code>order_number</code></li><li><span class="tag fk">FK</span><code>customer</code></li><li><span class="tag fk">FK</span><code>branch</code></li><li class="more">+13 cols</li></ul>
+            </div><div class="entity-card">
+              <div class="entity-title" style="background:#b45309;">SalesOrderLine <span>(sales_order_lines)</span></div>
+              <ul><li><span class="tag pk">PK</span><code>id</code></li><li><span class="tag fk">FK</span><code>sales_order</code></li><li><span class="tag fk">FK</span><code>product</code></li><li><code>quantity</code></li><li class="more">+4 cols</li></ul>
+            </div><div class="entity-card">
+              <div class="entity-title" style="background:#b45309;">PickingTask <span>(picking_tasks)</span></div>
+              <ul><li><span class="tag pk">PK</span><code>id</code></li><li><code>task_id</code></li><li><span class="tag fk">FK</span><code>sales_order</code></li><li><span class="tag fk">FK</span><code>branch</code></li><li class="more">+6 cols</li></ul>
+            </div><div class="entity-card">
+              <div class="entity-title" style="background:#b45309;">PickingTaskLine <span>(picking_task_lines)</span></div>
+              <ul><li><span class="tag pk">PK</span><code>id</code></li><li><span class="tag fk">FK</span><code>picking_task</code></li><li><span class="tag fk">FK</span><code>product</code></li><li><code>quantity_to_pick</code></li><li class="more">+3 cols</li></ul>
+            </div><div class="entity-card">
+              <div class="entity-title" style="background:#b45309;">PackingTask <span>(packing_tasks)</span></div>
+              <ul><li><span class="tag pk">PK</span><code>id</code></li><li><code>task_id</code></li><li><span class="tag fk">FK</span><code>shipment</code></li><li><span class="tag fk">FK</span><code>branch</code></li><li class="more">+5 cols</li></ul>
+            </div><div class="entity-card">
+              <div class="entity-title" style="background:#b45309;">PackingTaskLine <span>(packing_task_lines)</span></div>
+              <ul><li><span class="tag pk">PK</span><code>id</code></li><li><span class="tag fk">FK</span><code>packing_task</code></li><li><span class="tag fk">FK</span><code>product</code></li><li><code>quantity_to_pack</code></li><li class="more">+3 cols</li></ul>
+            </div><div class="entity-card">
+              <div class="entity-title" style="background:#b45309;">LoadingTask <span>(loading_tasks)</span></div>
+              <ul><li><span class="tag pk">PK</span><code>id</code></li><li><code>task_id</code></li><li><span class="tag fk">FK</span><code>shipment</code></li><li><span class="tag fk">FK</span><code>branch</code></li><li class="more">+5 cols</li></ul>
+            </div><div class="entity-card">
+              <div class="entity-title" style="background:#b45309;">LoadingTaskLine <span>(loading_task_lines)</span></div>
+              <ul><li><span class="tag pk">PK</span><code>id</code></li><li><span class="tag fk">FK</span><code>loading_task</code></li><li><span class="tag fk">FK</span><code>product</code></li><li><code>quantity_to_load</code></li><li class="more">+3 cols</li></ul>
+            </div><div class="entity-card">
+              <div class="entity-title" style="background:#b45309;">DeliveryNote <span>(delivery_notes)</span></div>
+              <ul><li><span class="tag pk">PK</span><code>id</code></li><li><code>delivery_note_id</code></li><li><span class="tag fk">FK</span><code>sales_order</code></li><li><span class="tag fk">FK</span><code>branch</code></li><li class="more">+5 cols</li></ul>
+            </div><div class="entity-card">
+              <div class="entity-title" style="background:#b45309;">DeliveryNoteLine <span>(delivery_note_lines)</span></div>
+              <ul><li><span class="tag pk">PK</span><code>id</code></li><li><span class="tag fk">FK</span><code>delivery_note</code></li><li><span class="tag fk">FK</span><code>product</code></li><li><code>quantity_delivered</code></li><li class="more">+2 cols</li></ul>
+            </div><div class="entity-card">
+              <div class="entity-title" style="background:#b45309;">Shipment <span>(shipments)</span></div>
+              <ul><li><span class="tag pk">PK</span><code>id</code></li><li><code>shipment_id</code></li><li><span class="tag fk">FK</span><code>customer</code></li><li><span class="tag fk">FK</span><code>branch</code></li><li class="more">+14 cols</li></ul>
+            </div><div class="entity-card">
+              <div class="entity-title" style="background:#b45309;">ShipmentLine <span>(shipment_lines)</span></div>
+              <ul><li><span class="tag pk">PK</span><code>id</code></li><li><span class="tag fk">FK</span><code>shipment</code></li><li><span class="tag fk">FK</span><code>product</code></li><li><code>quantity</code></li><li class="more">+3 cols</li></ul>
+            </div></div>
+    </div><div class="domain-box" style="border-color:#475569; background:#f8fafc;">
+      <div class="domain-hdr" style="color:#475569;">Fleet &amp; Logistics (9)</div>
+      <div class="entity-grid"><div class="entity-card">
+              <div class="entity-title" style="background:#475569;">VehicleType <span>(vehicle_types)</span></div>
+              <ul><li><span class="tag pk">PK</span><code>id</code></li><li><code>name</code></li><li><code>description</code></li><li><code>max_load_capacity</code></li><li class="more">+1 cols</li></ul>
+            </div><div class="entity-card">
+              <div class="entity-title" style="background:#475569;">Vehicle <span>(vehicles)</span></div>
+              <ul><li><span class="tag pk">PK</span><code>id</code></li><li><span class="tag fk">FK</span><code>vehicle_type</code></li><li><code>license_plate</code></li><li><code>brand</code></li><li class="more">+9 cols</li></ul>
+            </div><div class="entity-card">
+              <div class="entity-title" style="background:#475569;">Trailer <span>(trailers)</span></div>
+              <ul><li><span class="tag pk">PK</span><code>id</code></li><li><span class="tag fk">FK</span><code>vehicle</code></li><li><code>trailer_type</code></li><li><code>length_feet</code></li><li class="more">+4 cols</li></ul>
+            </div><div class="entity-card">
+              <div class="entity-title" style="background:#475569;">Route <span>(routes)</span></div>
+              <ul><li><span class="tag pk">PK</span><code>id</code></li><li><code>name</code></li><li><code>description</code></li><li><span class="tag fk">FK</span><code>origin_branch</code></li><li class="more">+5 cols</li></ul>
+            </div><div class="entity-card">
+              <div class="entity-title" style="background:#475569;">RouteStop <span>(route_stops)</span></div>
+              <ul><li><span class="tag pk">PK</span><code>id</code></li><li><span class="tag fk">FK</span><code>route</code></li><li><code>stop_name</code></li><li><code>address</code></li><li class="more">+3 cols</li></ul>
+            </div><div class="entity-card">
+              <div class="entity-title" style="background:#475569;">Trip <span>(trips)</span></div>
+              <ul><li><span class="tag pk">PK</span><code>id</code></li><li><span class="tag fk">FK</span><code>vehicle</code></li><li><span class="tag fk">FK</span><code>route</code></li><li><span class="tag fk">FK</span><code>driver</code></li><li class="more">+10 cols</li></ul>
+            </div><div class="entity-card">
+              <div class="entity-title" style="background:#475569;">DriverAssignment <span>(driver_assignments)</span></div>
+              <ul><li><span class="tag pk">PK</span><code>id</code></li><li><span class="tag fk">FK</span><code>employee</code></li><li><span class="tag fk">FK</span><code>trip</code></li><li><code>assigned_at</code></li><li class="more">+1 cols</li></ul>
+            </div><div class="entity-card">
+              <div class="entity-title" style="background:#475569;">FuelRecord <span>(fuel_records)</span></div>
+              <ul><li><span class="tag pk">PK</span><code>id</code></li><li><span class="tag fk">FK</span><code>trip</code></li><li><code>liters</code></li><li><code>cost</code></li><li class="more">+4 cols</li></ul>
+            </div><div class="entity-card">
+              <div class="entity-title" style="background:#475569;">MaintenanceJob <span>(maintenance_jobs)</span></div>
+              <ul><li><span class="tag pk">PK</span><code>id</code></li><li><span class="tag fk">FK</span><code>vehicle</code></li><li><code>description</code></li><li><code>job_type</code></li><li class="more">+7 cols</li></ul>
+            </div></div>
+    </div><div class="domain-box" style="border-color:#15803d; background:#f0fdf4;">
+      <div class="domain-hdr" style="color:#15803d;">Inbound &amp; Procurement (5)</div>
+      <div class="entity-grid"><div class="entity-card">
+              <div class="entity-title" style="background:#15803d;">Supplier <span>(suppliers)</span></div>
+              <ul><li><span class="tag pk">PK</span><code>id</code></li><li><code>name</code></li><li><code>code</code></li><li><code>description</code></li><li class="more">+9 cols</li></ul>
+            </div><div class="entity-card">
+              <div class="entity-title" style="background:#15803d;">PurchaseOrder <span>(purchase_orders)</span></div>
+              <ul><li><span class="tag pk">PK</span><code>id</code></li><li><code>po_number</code></li><li><span class="tag fk">FK</span><code>supplier</code></li><li><span class="tag fk">FK</span><code>branch</code></li><li class="more">+10 cols</li></ul>
+            </div><div class="entity-card">
+              <div class="entity-title" style="background:#15803d;">PurchaseOrderLine <span>(purchase_order_lines)</span></div>
+              <ul><li><span class="tag pk">PK</span><code>id</code></li><li><span class="tag fk">FK</span><code>purchase_order</code></li><li><span class="tag fk">FK</span><code>product</code></li><li><code>quantity_ordered</code></li><li class="more">+4 cols</li></ul>
+            </div><div class="entity-card">
+              <div class="entity-title" style="background:#15803d;">QualityInspection <span>(quality_inspections)</span></div>
+              <ul><li><span class="tag pk">PK</span><code>id</code></li><li><code>inspection_id</code></li><li><span class="tag fk">FK</span><code>branch</code></li><li><code>inspection_type</code></li><li class="more">+7 cols</li></ul>
+            </div><div class="entity-card">
+              <div class="entity-title" style="background:#15803d;">InspectionLine <span>(inspection_lines)</span></div>
+              <ul><li><span class="tag pk">PK</span><code>id</code></li><li><span class="tag fk">FK</span><code>inspection</code></li><li><span class="tag fk">FK</span><code>product</code></li><li><code>test_result</code></li><li class="more">+2 cols</li></ul>
+            </div></div>
+    </div></div><div class="domain-col"><div class="domain-box" style="border-color:#b91c1c; background:#fef2f2;">
+      <div class="domain-hdr" style="color:#b91c1c;">Returns, Finance &amp; CRM (10)</div>
+      <div class="entity-grid"><div class="entity-card">
+              <div class="entity-title" style="background:#b91c1c;">ReturnRequest <span>(return_requests)</span></div>
+              <ul><li><span class="tag pk">PK</span><code>id</code></li><li><code>return_id</code></li><li><span class="tag fk">FK</span><code>customer</code></li><li><span class="tag fk">FK</span><code>sales_order</code></li><li class="more">+7 cols</li></ul>
+            </div><div class="entity-card">
+              <div class="entity-title" style="background:#b91c1c;">ReturnLine <span>(return_lines)</span></div>
+              <ul><li><span class="tag pk">PK</span><code>id</code></li><li><span class="tag fk">FK</span><code>return_request</code></li><li><span class="tag fk">FK</span><code>product</code></li><li><code>quantity_returned</code></li><li class="more">+5 cols</li></ul>
+            </div><div class="entity-card">
+              <div class="entity-title" style="background:#b91c1c;">DamageReport <span>(damage_reports)</span></div>
+              <ul><li><span class="tag pk">PK</span><code>id</code></li><li><code>damage_id</code></li><li><span class="tag fk">FK</span><code>branch</code></li><li><span class="tag fk">FK</span><code>reported_by</code></li><li class="more">+4 cols</li></ul>
+            </div><div class="entity-card">
+              <div class="entity-title" style="background:#b91c1c;">DamageLine <span>(damage_lines)</span></div>
+              <ul><li><span class="tag pk">PK</span><code>id</code></li><li><span class="tag fk">FK</span><code>damage_report</code></li><li><span class="tag fk">FK</span><code>product</code></li><li><code>quantity_damaged</code></li><li class="more">+3 cols</li></ul>
+            </div><div class="entity-card">
+              <div class="entity-title" style="background:#b91c1c;">Warranty <span>(warranties)</span></div>
+              <ul><li><span class="tag pk">PK</span><code>id</code></li><li><code>warranty_id</code></li><li><span class="tag fk">FK</span><code>product</code></li><li><span class="tag fk">FK</span><code>customer</code></li><li class="more">+7 cols</li></ul>
+            </div><div class="entity-card">
+              <div class="entity-title" style="background:#b91c1c;">CustomerComplaint <span>(customer_complaints)</span></div>
+              <ul><li><span class="tag pk">PK</span><code>id</code></li><li><code>complaint_id</code></li><li><span class="tag fk">FK</span><code>customer</code></li><li><span class="tag fk">FK</span><code>branch</code></li><li class="more">+7 cols</li></ul>
+            </div><div class="entity-card">
+              <div class="entity-title" style="background:#b91c1c;">Invoice <span>(invoices)</span></div>
+              <ul><li><span class="tag pk">PK</span><code>id</code></li><li><code>invoice_id</code></li><li><span class="tag fk">FK</span><code>sales_order</code></li><li><span class="tag fk">FK</span><code>purchase_order</code></li><li class="more">+11 cols</li></ul>
+            </div><div class="entity-card">
+              <div class="entity-title" style="background:#b91c1c;">InvoiceLine <span>(invoice_lines)</span></div>
+              <ul><li><span class="tag pk">PK</span><code>id</code></li><li><span class="tag fk">FK</span><code>invoice</code></li><li><code>description</code></li><li><code>quantity</code></li><li class="more">+2 cols</li></ul>
+            </div><div class="entity-card">
+              <div class="entity-title" style="background:#b91c1c;">Payment <span>(payments)</span></div>
+              <ul><li><span class="tag pk">PK</span><code>id</code></li><li><code>payment_id</code></li><li><span class="tag fk">FK</span><code>invoice</code></li><li><code>amount</code></li><li class="more">+6 cols</li></ul>
+            </div><div class="entity-card">
+              <div class="entity-title" style="background:#b91c1c;">TaxRate <span>(tax_rates)</span></div>
+              <ul><li><span class="tag pk">PK</span><code>id</code></li><li><code>name</code></li><li><code>rate</code></li><li><code>description</code></li><li class="more">+2 cols</li></ul>
+            </div></div>
+    </div><div class="domain-box" style="border-color:#334155; background:#f1f5f9;">
+      <div class="domain-hdr" style="color:#334155;">Operations, HR &amp; Logs (14)</div>
+      <div class="entity-grid"><div class="entity-card">
+              <div class="entity-title" style="background:#334155;">Role <span>(roles)</span></div>
+              <ul><li><span class="tag pk">PK</span><code>id</code></li><li><code>name</code></li><li><code>description</code></li><li><code>created_at</code></li></ul>
+            </div><div class="entity-card">
+              <div class="entity-title" style="background:#334155;">Permission <span>(permissions)</span></div>
+              <ul><li><span class="tag pk">PK</span><code>id</code></li><li><code>name</code></li><li><code>codename</code></li><li><code>description</code></li><li class="more">+1 cols</li></ul>
+            </div><div class="entity-card">
+              <div class="entity-title" style="background:#334155;">UserProfile <span>(user_profiles)</span></div>
+              <ul><li><span class="tag pk">PK</span><code>id</code></li><li><span class="tag fk">FK</span><code>user</code></li><li><code>employee_id</code></li><li><code>phone</code></li><li class="more">+3 cols</li></ul>
+            </div><div class="entity-card">
+              <div class="entity-title" style="background:#334155;">Employee <span>(employees)</span></div>
+              <ul><li><span class="tag pk">PK</span><code>id</code></li><li><span class="tag fk">FK</span><code>user_profile</code></li><li><span class="tag fk">FK</span><code>branch</code></li><li><span class="tag fk">FK</span><code>department</code></li><li class="more">+7 cols</li></ul>
+            </div><div class="entity-card">
+              <div class="entity-title" style="background:#334155;">Shift <span>(shifts)</span></div>
+              <ul><li><span class="tag pk">PK</span><code>id</code></li><li><code>name</code></li><li><code>start_time</code></li><li><code>end_time</code></li><li class="more">+3 cols</li></ul>
+            </div><div class="entity-card">
+              <div class="entity-title" style="background:#334155;">EmployeeSchedule <span>(employee_schedules)</span></div>
+              <ul><li><span class="tag pk">PK</span><code>id</code></li><li><span class="tag fk">FK</span><code>employee</code></li><li><span class="tag fk">FK</span><code>shift</code></li><li><code>date</code></li><li class="more">+2 cols</li></ul>
+            </div><div class="entity-card">
+              <div class="entity-title" style="background:#334155;">AttendanceRecord <span>(attendance_records)</span></div>
+              <ul><li><span class="tag pk">PK</span><code>id</code></li><li><code>attendance_type</code></li><li><span class="tag fk">FK</span><code>employee</code></li><li><span class="tag fk">FK</span><code>branch</code></li><li class="more">+3 cols</li></ul>
+            </div><div class="entity-card">
+              <div class="entity-title" style="background:#334155;">LeaveRequest <span>(leave_requests)</span></div>
+              <ul><li><span class="tag pk">PK</span><code>id</code></li><li><code>leave_id</code></li><li><span class="tag fk">FK</span><code>employee</code></li><li><code>leave_type</code></li><li class="more">+7 cols</li></ul>
+            </div><div class="entity-card">
+              <div class="entity-title" style="background:#334155;">TrackingEvent <span>(tracking_events)</span></div>
+              <ul><li><span class="tag pk">PK</span><code>id</code></li><li><code>tracking_number</code></li><li><code>event_type</code></li><li><code>description</code></li><li class="more">+6 cols</li></ul>
+            </div><div class="entity-card">
+              <div class="entity-title" style="background:#334155;">Audit <span>(audits)</span></div>
+              <ul><li><span class="tag pk">PK</span><code>id</code></li><li><code>audit_id</code></li><li><span class="tag fk">FK</span><code>branch</code></li><li><code>audit_type</code></li><li class="more">+6 cols</li></ul>
+            </div><div class="entity-card">
+              <div class="entity-title" style="background:#334155;">Notification <span>(notifications)</span></div>
+              <ul><li><span class="tag pk">PK</span><code>id</code></li><li><span class="tag fk">FK</span><code>recipient</code></li><li><code>title</code></li><li><code>message</code></li><li class="more">+5 cols</li></ul>
+            </div><div class="entity-card">
+              <div class="entity-title" style="background:#334155;">Announcement <span>(announcements)</span></div>
+              <ul><li><span class="tag pk">PK</span><code>id</code></li><li><code>title</code></li><li><code>content</code></li><li><code>is_active</code></li><li class="more">+3 cols</li></ul>
+            </div><div class="entity-card">
+              <div class="entity-title" style="background:#334155;">SystemSetting <span>(system_settings)</span></div>
+              <ul><li><span class="tag pk">PK</span><code>id</code></li><li><code>key</code></li><li><code>value</code></li><li><code>description</code></li><li class="more">+2 cols</li></ul>
+            </div><div class="entity-card">
+              <div class="entity-title" style="background:#334155;">SystemLog <span>(system_logs)</span></div>
+              <ul><li><span class="tag pk">PK</span><code>id</code></li><li><code>log_id</code></li><li><code>level</code></li><li><code>message</code></li><li class="more">+4 cols</li></ul>
+            </div></div>
+    </div></div>
+    </div>
+  </div>
+
+  <!-- PAGE 3: Complete 150-Relationship Matrix -->
+  <div class="page-3">
+    <div class="sub-hdr">
+      <span>Complete Structural Relationships &amp; (min, max) Participation Matrix (All 150 Relationships)</span>
+      <span>Page 3 of 3</span>
+    </div>
+    <div class="rel-grid-3">
+      <table>
+          <thead><tr><th>#</th><th>Parent</th><th>Card</th><th>Child</th><th>FK / Field</th><th>Participation</th></tr></thead>
+          <tbody><tr><td>1</td><td><b>Permission</b></td><td>M:N</td><td><b>Role</b></td><td><code>permissions</code></td><td>M:N (0,N)</td></tr><tr><td>2</td><td><b>Role</b></td><td>M:N</td><td><b>UserProfile</b></td><td><code>role</code></td><td>M:N (0,N)</td></tr><tr><td>3</td><td><b>Company</b></td><td>1:N</td><td><b>Branch</b></td><td><code>company</code></td><td>Total (1,N)</td></tr><tr><td>4</td><td><b>Branch</b></td><td>1:N</td><td><b>Department</b></td><td><code>branch</code></td><td>Total (1,N)</td></tr><tr><td>5</td><td><b>UserProfile</b></td><td>1:N</td><td><b>Department</b></td><td><code>head</code></td><td>Partial (0,N)</td></tr><tr><td>6</td><td><b>UserProfile</b></td><td>1:1</td><td><b>Employee</b></td><td><code>user_profile</code></td><td>Total (1,1)</td></tr><tr><td>7</td><td><b>Branch</b></td><td>1:N</td><td><b>Employee</b></td><td><code>branch</code></td><td>Total (1,N)</td></tr><tr><td>8</td><td><b>Department</b></td><td>1:N</td><td><b>Employee</b></td><td><code>department</code></td><td>Partial (0,N)</td></tr><tr><td>9</td><td><b>Employee</b></td><td>1:N</td><td><b>EmployeeSchedule</b></td><td><code>employee</code></td><td>Total (1,N)</td></tr><tr><td>10</td><td><b>Shift</b></td><td>1:N</td><td><b>EmployeeSchedule</b></td><td><code>shift</code></td><td>Total (1,N)</td></tr><tr><td>11</td><td><b>VehicleType</b></td><td>1:N</td><td><b>Vehicle</b></td><td><code>vehicle_type</code></td><td>Total (1,N)</td></tr><tr><td>12</td><td><b>Vehicle</b></td><td>1:1</td><td><b>Trailer</b></td><td><code>vehicle</code></td><td>Total (1,1)</td></tr><tr><td>13</td><td><b>Branch</b></td><td>1:N</td><td><b>Route</b></td><td><code>origin_branch</code></td><td>Total (1,N)</td></tr><tr><td>14</td><td><b>Branch</b></td><td>1:N</td><td><b>Route</b></td><td><code>destination_branch</code></td><td>Total (1,N)</td></tr><tr><td>15</td><td><b>Route</b></td><td>1:N</td><td><b>RouteStop</b></td><td><code>route</code></td><td>Total (1,N)</td></tr><tr><td>16</td><td><b>Vehicle</b></td><td>1:N</td><td><b>Trip</b></td><td><code>vehicle</code></td><td>Total (1,N)</td></tr><tr><td>17</td><td><b>Route</b></td><td>1:N</td><td><b>Trip</b></td><td><code>route</code></td><td>Total (1,N)</td></tr><tr><td>18</td><td><b>Employee</b></td><td>1:N</td><td><b>Trip</b></td><td><code>driver</code></td><td>Total (1,N)</td></tr><tr><td>19</td><td><b>Trailer</b></td><td>1:N</td><td><b>Trip</b></td><td><code>trailer</code></td><td>Partial (0,N)</td></tr><tr><td>20</td><td><b>Employee</b></td><td>1:N</td><td><b>DriverAssignment</b></td><td><code>employee</code></td><td>Total (1,N)</td></tr><tr><td>21</td><td><b>Trip</b></td><td>1:N</td><td><b>DriverAssignment</b></td><td><code>trip</code></td><td>Total (1,N)</td></tr><tr><td>22</td><td><b>Trip</b></td><td>1:N</td><td><b>FuelRecord</b></td><td><code>trip</code></td><td>Total (1,N)</td></tr><tr><td>23</td><td><b>Vehicle</b></td><td>1:N</td><td><b>MaintenanceJob</b></td><td><code>vehicle</code></td><td>Total (1,N)</td></tr><tr><td>24</td><td><b>ProductCategory</b></td><td>1:N</td><td><b>ProductCategory</b></td><td><code>parent</code></td><td>Partial (0,N)</td></tr><tr><td>25</td><td><b>Product</b></td><td>1:N</td><td><b>ProductVariant</b></td><td><code>product</code></td><td>Partial (0,N)</td></tr><tr><td>26</td><td><b>Brand</b></td><td>1:N</td><td><b>Product</b></td><td><code>brand</code></td><td>Partial (0,N)</td></tr><tr><td>27</td><td><b>ProductCategory</b></td><td>1:N</td><td><b>Product</b></td><td><code>category</code></td><td>Total (1,N)</td></tr><tr><td>28</td><td><b>Product</b></td><td>1:N</td><td><b>LotBatch</b></td><td><code>product</code></td><td>Total (1,N)</td></tr><tr><td>29</td><td><b>Branch</b></td><td>1:N</td><td><b>WarehouseZone</b></td><td><code>branch</code></td><td>Total (1,N)</td></tr><tr><td>30</td><td><b>WarehouseZone</b></td><td>1:N</td><td><b>Aisle</b></td><td><code>zone</code></td><td>Total (1,N)</td></tr><tr><td>31</td><td><b>Aisle</b></td><td>1:N</td><td><b>Rack</b></td><td><code>aisle</code></td><td>Total (1,N)</td></tr><tr><td>32</td><td><b>Rack</b></td><td>1:N</td><td><b>Shelf</b></td><td><code>rack</code></td><td>Total (1,N)</td></tr><tr><td>33</td><td><b>WarehouseZone</b></td><td>1:N</td><td><b>StorageLocation</b></td><td><code>zone</code></td><td>Total (1,N)</td></tr><tr><td>34</td><td><b>Aisle</b></td><td>1:N</td><td><b>StorageLocation</b></td><td><code>aisle</code></td><td>Total (1,N)</td></tr><tr><td>35</td><td><b>Rack</b></td><td>1:N</td><td><b>StorageLocation</b></td><td><code>rack</code></td><td>Total (1,N)</td></tr><tr><td>36</td><td><b>Shelf</b></td><td>1:N</td><td><b>StorageLocation</b></td><td><code>shelf</code></td><td>Total (1,N)</td></tr><tr><td>37</td><td><b>Branch</b></td><td>1:N</td><td><b>InventoryCount</b></td><td><code>branch</code></td><td>Total (1,N)</td></tr><tr><td>38</td><td><b>WarehouseZone</b></td><td>1:N</td><td><b>InventoryCount</b></td><td><code>zone</code></td><td>Partial (0,N)</td></tr><tr><td>39</td><td><b>InventoryCount</b></td><td>1:N</td><td><b>InventoryCountLine</b></td><td><code>count</code></td><td>Total (1,N)</td></tr><tr><td>40</td><td><b>StorageLocation</b></td><td>1:N</td><td><b>InventoryCountLine</b></td><td><code>storage_location</code></td><td>Total (1,N)</td></tr><tr><td>41</td><td><b>UserProfile</b></td><td>1:N</td><td><b>InventoryCountLine</b></td><td><code>checked_by</code></td><td>Partial (0,N)</td></tr><tr><td>42</td><td><b>Branch</b></td><td>1:N</td><td><b>StockMovement</b></td><td><code>branch</code></td><td>Total (1,N)</td></tr><tr><td>43</td><td><b>UserProfile</b></td><td>1:N</td><td><b>StockMovement</b></td><td><code>created_by</code></td><td>Partial (0,N)</td></tr><tr><td>44</td><td><b>StockMovement</b></td><td>1:N</td><td><b>StockMovementLine</b></td><td><code>movement</code></td><td>Total (1,N)</td></tr><tr><td>45</td><td><b>Product</b></td><td>1:N</td><td><b>StockMovementLine</b></td><td><code>product</code></td><td>Total (1,N)</td></tr><tr><td>46</td><td><b>StorageLocation</b></td><td>1:N</td><td><b>StockMovementLine</b></td><td><code>storage_location</code></td><td>Total (1,N)</td></tr><tr><td>47</td><td><b>UserProfile</b></td><td>1:N</td><td><b>Reservation</b></td><td><code>created_by</code></td><td>Partial (0,N)</td></tr><tr><td>48</td><td><b>Reservation</b></td><td>1:N</td><td><b>ReservationLine</b></td><td><code>reservation</code></td><td>Total (1,N)</td></tr><tr><td>49</td><td><b>Product</b></td><td>1:N</td><td><b>ReservationLine</b></td><td><code>product</code></td><td>Total (1,N)</td></tr><tr><td>50</td><td><b>StorageLocation</b></td><td>1:N</td><td><b>ReservationLine</b></td><td><code>storage_location</code></td><td>Total (1,N)</td></tr></tbody>
+        </table><table>
+          <thead><tr><th>#</th><th>Parent</th><th>Card</th><th>Child</th><th>FK / Field</th><th>Participation</th></tr></thead>
+          <tbody><tr><td>51</td><td><b>Branch</b></td><td>1:N</td><td><b>InventoryAdjustment</b></td><td><code>branch</code></td><td>Total (1,N)</td></tr><tr><td>52</td><td><b>UserProfile</b></td><td>1:N</td><td><b>InventoryAdjustment</b></td><td><code>adjusted_by</code></td><td>Total (1,N)</td></tr><tr><td>53</td><td><b>UserProfile</b></td><td>1:N</td><td><b>InventoryAdjustment</b></td><td><code>approved_by</code></td><td>Partial (0,N)</td></tr><tr><td>54</td><td><b>InventoryAdjustment</b></td><td>1:N</td><td><b>AdjustmentLine</b></td><td><code>adjustment</code></td><td>Total (1,N)</td></tr><tr><td>55</td><td><b>Product</b></td><td>1:N</td><td><b>AdjustmentLine</b></td><td><code>product</code></td><td>Total (1,N)</td></tr><tr><td>56</td><td><b>StorageLocation</b></td><td>1:N</td><td><b>AdjustmentLine</b></td><td><code>storage_location</code></td><td>Total (1,N)</td></tr><tr><td>57</td><td><b>Branch</b></td><td>1:N</td><td><b>Replenishment</b></td><td><code>branch</code></td><td>Total (1,N)</td></tr><tr><td>58</td><td><b>UserProfile</b></td><td>1:N</td><td><b>Replenishment</b></td><td><code>created_by</code></td><td>Partial (0,N)</td></tr><tr><td>59</td><td><b>Replenishment</b></td><td>1:N</td><td><b>ReplenishmentLine</b></td><td><code>replenishment</code></td><td>Total (1,N)</td></tr><tr><td>60</td><td><b>Product</b></td><td>1:N</td><td><b>ReplenishmentLine</b></td><td><code>product</code></td><td>Total (1,N)</td></tr><tr><td>61</td><td><b>StorageLocation</b></td><td>1:N</td><td><b>ReplenishmentLine</b></td><td><code>storage_location</code></td><td>Total (1,N)</td></tr><tr><td>62</td><td><b>Supplier</b></td><td>1:N</td><td><b>PurchaseOrder</b></td><td><code>supplier</code></td><td>Total (1,N)</td></tr><tr><td>63</td><td><b>Branch</b></td><td>1:N</td><td><b>PurchaseOrder</b></td><td><code>branch</code></td><td>Total (1,N)</td></tr><tr><td>64</td><td><b>UserProfile</b></td><td>1:N</td><td><b>PurchaseOrder</b></td><td><code>created_by</code></td><td>Partial (0,N)</td></tr><tr><td>65</td><td><b>PurchaseOrder</b></td><td>1:N</td><td><b>PurchaseOrderLine</b></td><td><code>purchase_order</code></td><td>Total (1,N)</td></tr><tr><td>66</td><td><b>Product</b></td><td>1:N</td><td><b>PurchaseOrderLine</b></td><td><code>product</code></td><td>Total (1,N)</td></tr><tr><td>67</td><td><b>Customer</b></td><td>1:N</td><td><b>Shipment</b></td><td><code>customer</code></td><td>Total (1,N)</td></tr><tr><td>68</td><td><b>Branch</b></td><td>1:N</td><td><b>Shipment</b></td><td><code>branch</code></td><td>Total (1,N)</td></tr><tr><td>69</td><td><b>Vehicle</b></td><td>1:N</td><td><b>Shipment</b></td><td><code>vehicle</code></td><td>Partial (0,N)</td></tr><tr><td>70</td><td><b>Route</b></td><td>1:N</td><td><b>Shipment</b></td><td><code>route</code></td><td>Partial (0,N)</td></tr><tr><td>71</td><td><b>UserProfile</b></td><td>1:N</td><td><b>Shipment</b></td><td><code>created_by</code></td><td>Partial (0,N)</td></tr><tr><td>72</td><td><b>Shipment</b></td><td>1:N</td><td><b>ShipmentLine</b></td><td><code>shipment</code></td><td>Total (1,N)</td></tr><tr><td>73</td><td><b>Product</b></td><td>1:N</td><td><b>ShipmentLine</b></td><td><code>product</code></td><td>Total (1,N)</td></tr><tr><td>74</td><td><b>StorageLocation</b></td><td>1:N</td><td><b>ShipmentLine</b></td><td><code>warehouse_location</code></td><td>Partial (0,N)</td></tr><tr><td>75</td><td><b>Customer</b></td><td>1:N</td><td><b>SalesOrder</b></td><td><code>customer</code></td><td>Total (1,N)</td></tr><tr><td>76</td><td><b>Branch</b></td><td>1:N</td><td><b>SalesOrder</b></td><td><code>branch</code></td><td>Total (1,N)</td></tr><tr><td>77</td><td><b>UserProfile</b></td><td>1:N</td><td><b>SalesOrder</b></td><td><code>created_by</code></td><td>Partial (0,N)</td></tr><tr><td>78</td><td><b>SalesOrder</b></td><td>1:N</td><td><b>SalesOrderLine</b></td><td><code>sales_order</code></td><td>Total (1,N)</td></tr><tr><td>79</td><td><b>Product</b></td><td>1:N</td><td><b>SalesOrderLine</b></td><td><code>product</code></td><td>Total (1,N)</td></tr><tr><td>80</td><td><b>StorageLocation</b></td><td>1:N</td><td><b>SalesOrderLine</b></td><td><code>warehouse_location</code></td><td>Partial (0,N)</td></tr><tr><td>81</td><td><b>SalesOrder</b></td><td>1:N</td><td><b>PickingTask</b></td><td><code>sales_order</code></td><td>Total (1,N)</td></tr><tr><td>82</td><td><b>Branch</b></td><td>1:N</td><td><b>PickingTask</b></td><td><code>branch</code></td><td>Total (1,N)</td></tr><tr><td>83</td><td><b>UserProfile</b></td><td>1:N</td><td><b>PickingTask</b></td><td><code>created_by</code></td><td>Partial (0,N)</td></tr><tr><td>84</td><td><b>PickingTask</b></td><td>1:N</td><td><b>PickingTaskLine</b></td><td><code>picking_task</code></td><td>Total (1,N)</td></tr><tr><td>85</td><td><b>Product</b></td><td>1:N</td><td><b>PickingTaskLine</b></td><td><code>product</code></td><td>Total (1,N)</td></tr><tr><td>86</td><td><b>StorageLocation</b></td><td>1:N</td><td><b>PickingTaskLine</b></td><td><code>storage_location</code></td><td>Partial (0,N)</td></tr><tr><td>87</td><td><b>Shipment</b></td><td>1:N</td><td><b>PackingTask</b></td><td><code>shipment</code></td><td>Total (1,N)</td></tr><tr><td>88</td><td><b>Branch</b></td><td>1:N</td><td><b>PackingTask</b></td><td><code>branch</code></td><td>Total (1,N)</td></tr><tr><td>89</td><td><b>UserProfile</b></td><td>1:N</td><td><b>PackingTask</b></td><td><code>created_by</code></td><td>Partial (0,N)</td></tr><tr><td>90</td><td><b>PackingTask</b></td><td>1:N</td><td><b>PackingTaskLine</b></td><td><code>packing_task</code></td><td>Total (1,N)</td></tr><tr><td>91</td><td><b>Product</b></td><td>1:N</td><td><b>PackingTaskLine</b></td><td><code>product</code></td><td>Total (1,N)</td></tr><tr><td>92</td><td><b>StorageLocation</b></td><td>1:N</td><td><b>PackingTaskLine</b></td><td><code>storage_location</code></td><td>Partial (0,N)</td></tr><tr><td>93</td><td><b>Shipment</b></td><td>1:N</td><td><b>LoadingTask</b></td><td><code>shipment</code></td><td>Total (1,N)</td></tr><tr><td>94</td><td><b>Branch</b></td><td>1:N</td><td><b>LoadingTask</b></td><td><code>branch</code></td><td>Total (1,N)</td></tr><tr><td>95</td><td><b>UserProfile</b></td><td>1:N</td><td><b>LoadingTask</b></td><td><code>created_by</code></td><td>Partial (0,N)</td></tr><tr><td>96</td><td><b>LoadingTask</b></td><td>1:N</td><td><b>LoadingTaskLine</b></td><td><code>loading_task</code></td><td>Total (1,N)</td></tr><tr><td>97</td><td><b>Product</b></td><td>1:N</td><td><b>LoadingTaskLine</b></td><td><code>product</code></td><td>Total (1,N)</td></tr><tr><td>98</td><td><b>StorageLocation</b></td><td>1:N</td><td><b>LoadingTaskLine</b></td><td><code>storage_location</code></td><td>Partial (0,N)</td></tr><tr><td>99</td><td><b>SalesOrder</b></td><td>1:N</td><td><b>DeliveryNote</b></td><td><code>sales_order</code></td><td>Total (1,N)</td></tr><tr><td>100</td><td><b>Branch</b></td><td>1:N</td><td><b>DeliveryNote</b></td><td><code>branch</code></td><td>Total (1,N)</td></tr></tbody>
+        </table><table>
+          <thead><tr><th>#</th><th>Parent</th><th>Card</th><th>Child</th><th>FK / Field</th><th>Participation</th></tr></thead>
+          <tbody><tr><td>101</td><td><b>UserProfile</b></td><td>1:N</td><td><b>DeliveryNote</b></td><td><code>delivered_by</code></td><td>Partial (0,N)</td></tr><tr><td>102</td><td><b>DeliveryNote</b></td><td>1:N</td><td><b>DeliveryNoteLine</b></td><td><code>delivery_note</code></td><td>Total (1,N)</td></tr><tr><td>103</td><td><b>Product</b></td><td>1:N</td><td><b>DeliveryNoteLine</b></td><td><code>product</code></td><td>Total (1,N)</td></tr><tr><td>104</td><td><b>Customer</b></td><td>1:N</td><td><b>ReturnRequest</b></td><td><code>customer</code></td><td>Total (1,N)</td></tr><tr><td>105</td><td><b>SalesOrder</b></td><td>1:N</td><td><b>ReturnRequest</b></td><td><code>sales_order</code></td><td>Partial (0,N)</td></tr><tr><td>106</td><td><b>Branch</b></td><td>1:N</td><td><b>ReturnRequest</b></td><td><code>branch</code></td><td>Total (1,N)</td></tr><tr><td>107</td><td><b>UserProfile</b></td><td>1:N</td><td><b>ReturnRequest</b></td><td><code>processed_by</code></td><td>Partial (0,N)</td></tr><tr><td>108</td><td><b>ReturnRequest</b></td><td>1:N</td><td><b>ReturnLine</b></td><td><code>return_request</code></td><td>Total (1,N)</td></tr><tr><td>109</td><td><b>Product</b></td><td>1:N</td><td><b>ReturnLine</b></td><td><code>product</code></td><td>Total (1,N)</td></tr><tr><td>110</td><td><b>StorageLocation</b></td><td>1:N</td><td><b>ReturnLine</b></td><td><code>storage_location</code></td><td>Partial (0,N)</td></tr><tr><td>111</td><td><b>Branch</b></td><td>1:N</td><td><b>DamageReport</b></td><td><code>branch</code></td><td>Total (1,N)</td></tr><tr><td>112</td><td><b>UserProfile</b></td><td>1:N</td><td><b>DamageReport</b></td><td><code>reported_by</code></td><td>Total (1,N)</td></tr><tr><td>113</td><td><b>DamageReport</b></td><td>1:N</td><td><b>DamageLine</b></td><td><code>damage_report</code></td><td>Total (1,N)</td></tr><tr><td>114</td><td><b>Product</b></td><td>1:N</td><td><b>DamageLine</b></td><td><code>product</code></td><td>Total (1,N)</td></tr><tr><td>115</td><td><b>StorageLocation</b></td><td>1:N</td><td><b>DamageLine</b></td><td><code>storage_location</code></td><td>Partial (0,N)</td></tr><tr><td>116</td><td><b>Product</b></td><td>1:N</td><td><b>Warranty</b></td><td><code>product</code></td><td>Total (1,N)</td></tr><tr><td>117</td><td><b>Customer</b></td><td>1:N</td><td><b>Warranty</b></td><td><code>customer</code></td><td>Partial (0,N)</td></tr><tr><td>118</td><td><b>Branch</b></td><td>1:N</td><td><b>Warranty</b></td><td><code>branch</code></td><td>Total (1,N)</td></tr><tr><td>119</td><td><b>Customer</b></td><td>1:N</td><td><b>CustomerComplaint</b></td><td><code>customer</code></td><td>Total (1,N)</td></tr><tr><td>120</td><td><b>Branch</b></td><td>1:N</td><td><b>CustomerComplaint</b></td><td><code>branch</code></td><td>Total (1,N)</td></tr><tr><td>121</td><td><b>Product</b></td><td>1:N</td><td><b>CustomerComplaint</b></td><td><code>product</code></td><td>Partial (0,N)</td></tr><tr><td>122</td><td><b>UserProfile</b></td><td>1:N</td><td><b>CustomerComplaint</b></td><td><code>resolved_by</code></td><td>Partial (0,N)</td></tr><tr><td>123</td><td><b>SalesOrder</b></td><td>1:N</td><td><b>Invoice</b></td><td><code>sales_order</code></td><td>Partial (0,N)</td></tr><tr><td>124</td><td><b>PurchaseOrder</b></td><td>1:N</td><td><b>Invoice</b></td><td><code>purchase_order</code></td><td>Partial (0,N)</td></tr><tr><td>125</td><td><b>Branch</b></td><td>1:N</td><td><b>Invoice</b></td><td><code>branch</code></td><td>Total (1,N)</td></tr><tr><td>126</td><td><b>TaxRate</b></td><td>1:N</td><td><b>Invoice</b></td><td><code>tax_rate</code></td><td>Partial (0,N)</td></tr><tr><td>127</td><td><b>UserProfile</b></td><td>1:N</td><td><b>Invoice</b></td><td><code>created_by</code></td><td>Partial (0,N)</td></tr><tr><td>128</td><td><b>Invoice</b></td><td>1:N</td><td><b>InvoiceLine</b></td><td><code>invoice</code></td><td>Total (1,N)</td></tr><tr><td>129</td><td><b>Invoice</b></td><td>1:N</td><td><b>Payment</b></td><td><code>invoice</code></td><td>Total (1,N)</td></tr><tr><td>130</td><td><b>Branch</b></td><td>1:N</td><td><b>Payment</b></td><td><code>branch</code></td><td>Total (1,N)</td></tr><tr><td>131</td><td><b>UserProfile</b></td><td>1:N</td><td><b>Payment</b></td><td><code>recorded_by</code></td><td>Total (1,N)</td></tr><tr><td>132</td><td><b>Branch</b></td><td>1:N</td><td><b>TrackingEvent</b></td><td><code>branch</code></td><td>Partial (0,N)</td></tr><tr><td>133</td><td><b>Branch</b></td><td>1:N</td><td><b>SystemLog</b></td><td><code>branch</code></td><td>Partial (0,N)</td></tr><tr><td>134</td><td><b>UserProfile</b></td><td>1:N</td><td><b>SystemLog</b></td><td><code>user</code></td><td>Partial (0,N)</td></tr><tr><td>135</td><td><b>Branch</b></td><td>1:N</td><td><b>QualityInspection</b></td><td><code>branch</code></td><td>Total (1,N)</td></tr><tr><td>136</td><td><b>UserProfile</b></td><td>1:N</td><td><b>QualityInspection</b></td><td><code>inspected_by</code></td><td>Total (1,N)</td></tr><tr><td>137</td><td><b>QualityInspection</b></td><td>1:N</td><td><b>InspectionLine</b></td><td><code>inspection</code></td><td>Total (1,N)</td></tr><tr><td>138</td><td><b>Product</b></td><td>1:N</td><td><b>InspectionLine</b></td><td><code>product</code></td><td>Total (1,N)</td></tr><tr><td>139</td><td><b>Branch</b></td><td>1:N</td><td><b>Audit</b></td><td><code>branch</code></td><td>Total (1,N)</td></tr><tr><td>140</td><td><b>UserProfile</b></td><td>1:N</td><td><b>Audit</b></td><td><code>auditor</code></td><td>Total (1,N)</td></tr><tr><td>141</td><td><b>UserProfile</b></td><td>1:N</td><td><b>Notification</b></td><td><code>recipient</code></td><td>Total (1,N)</td></tr><tr><td>142</td><td><b>UserProfile</b></td><td>1:N</td><td><b>Announcement</b></td><td><code>created_by</code></td><td>Partial (0,N)</td></tr><tr><td>143</td><td><b>UserProfile</b></td><td>M:N</td><td><b>Announcement</b></td><td><code>target_audience</code></td><td>M:N (0,N)</td></tr><tr><td>144</td><td><b>Employee</b></td><td>1:N</td><td><b>AttendanceRecord</b></td><td><code>employee</code></td><td>Total (1,N)</td></tr><tr><td>145</td><td><b>Branch</b></td><td>1:N</td><td><b>AttendanceRecord</b></td><td><code>branch</code></td><td>Total (1,N)</td></tr><tr><td>146</td><td><b>Employee</b></td><td>1:N</td><td><b>LeaveRequest</b></td><td><code>employee</code></td><td>Total (1,N)</td></tr><tr><td>147</td><td><b>UserProfile</b></td><td>1:N</td><td><b>LeaveRequest</b></td><td><code>approved_by</code></td><td>Partial (0,N)</td></tr><tr><td>148</td><td><b>Product</b></td><td>1:N</td><td><b>ProductTag</b></td><td><code>product</code></td><td>Total (1,N)</td></tr><tr><td>149</td><td><b>Tag</b></td><td>1:N</td><td><b>ProductTag</b></td><td><code>tag</code></td><td>Total (1,N)</td></tr><tr><td>150</td><td><b>UserProfile</b></td><td>1:N</td><td><b>SystemSetting</b></td><td><code>updated_by</code></td><td>Partial (0,N)</td></tr></tbody>
+        </table>
+    </div>
+  </div>
+</body>
+</html>

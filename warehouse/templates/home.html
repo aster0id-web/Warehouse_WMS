@@ -1,0 +1,659 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>WMS Control Tower — Enterprise Warehouse &amp; Logistics System</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="{% static 'warehouse/css/dashboard.css' %}" rel="stylesheet">
+</head>
+<body>
+  <!-- Top Navbar -->
+  <nav class="navbar wms-navbar sticky-top px-3">
+    <div class="container-fluid px-0 d-flex align-items-center justify-content-between gap-2 flex-nowrap">
+      <div class="d-flex align-items-center gap-2">
+        <!-- Desktop sidebar toggle -->
+        <button id="sidebarToggleBtn" class="btn btn-outline-secondary btn-sm d-none d-lg-inline-flex align-items-center" type="button" title="Toggle navigation">
+          <i class="bi bi-layout-sidebar"></i>
+        </button>
+        <!-- Mobile offcanvas toggle -->
+        <button class="btn btn-outline-secondary btn-sm d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileSidebar" aria-controls="mobileSidebar">
+          <i class="bi bi-list fs-5"></i>
+        </button>
+        <a class="navbar-brand d-flex align-items-center gap-2 mb-0 fw-bold text-dark" href="/">
+          <span class="wms-brand-badge"><i class="bi bi-box-seam"></i></span>
+          <span class="d-none d-sm-inline">WMS Control Tower</span>
+        </a>
+        <span class="badge bg-primary-subtle text-primary border border-primary-subtle d-none d-md-inline">
+          {{ total_entities }} Models
+        </span>
+      </div>
+
+      <!-- Global Quick Filter -->
+      <div class="wms-search-wrap mx-2 flex-grow-1">
+        <div class="input-group input-group-sm">
+          <span class="input-group-text bg-light border-end-0 text-muted"><i class="bi bi-search"></i></span>
+          <input id="globalSearchInput" type="search" class="form-control border-start-0" placeholder="Filter 76 entities, tables, or domains (press /)...">
+        </div>
+      </div>
+
+      <!-- Admin CTA -->
+      <div class="d-flex align-items-center gap-2">
+        <a href="#live-sql-reports" class="btn btn-outline-primary btn-sm d-none d-md-inline-flex align-items-center gap-1">
+          <i class="bi bi-terminal"></i>
+          <span>Live SQL</span>
+        </a>
+        <a href="#entity-directory" class="btn btn-outline-secondary btn-sm d-none d-md-inline-flex align-items-center gap-1">
+          <i class="bi bi-grid-3x3-gap"></i>
+          <span>Directory</span>
+        </a>
+        <a href="/admin/" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-1 fw-semibold shadow-sm">
+          <i class="bi bi-shield-lock"></i>
+          <span>Django Admin</span>
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Mobile Offcanvas Sidebar -->
+  <div class="offcanvas offcanvas-start bg-dark text-light" tabindex="-1" id="mobileSidebar" aria-labelledby="mobileSidebarLabel">
+    <div class="offcanvas-header border-bottom border-secondary">
+      <h6 class="offcanvas-title fw-bold" id="mobileSidebarLabel">
+        <i class="bi bi-box-seam me-2 text-primary"></i>WMS Navigation
+      </h6>
+      <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body p-2">
+      <div class="wms-nav-label">Workspace</div>
+      <ul class="nav flex-column mb-3">
+        <li class="nav-item">
+          <a class="nav-link text-light" href="#overview" data-bs-dismiss="offcanvas">
+            <span><i class="bi bi-speedometer2 me-2"></i>Overview</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link text-light" href="#entity-directory" data-bs-dismiss="offcanvas">
+            <span><i class="bi bi-grid-3x3-gap me-2"></i>All {{ total_entities }} Entities</span>
+          </a>
+        </li>
+      </ul>
+      <div class="wms-nav-label">WMS Domains</div>
+      {% for group in domain_groups %}
+      <div class="mb-1">
+        <button class="wms-domain-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#mob-dom-{{ group.id }}" aria-expanded="false">
+          <span><i class="bi {{ group.icon }} me-2"></i>{{ group.title }}</span>
+          <i class="bi bi-chevron-down"></i>
+        </button>
+        <div class="collapse" id="mob-dom-{{ group.id }}">
+          {% for entity in group.entities %}
+          <a class="wms-subnav-link" href="{{ entity.admin_url }}">
+            <span class="text-truncate">{{ entity.name }}</span>
+            <span class="badge rounded-pill bg-secondary-subtle text-dark ms-1">{{ entity.count }}</span>
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="wms-shell">
+    <!-- Desktop Collapsible Sidebar -->
+    <aside id="desktopSidebar" class="wms-sidebar">
+      <div class="wms-sidebar-scroll">
+        <div class="wms-nav-label">Workspace</div>
+        <ul class="nav flex-column mb-3">
+          <li class="nav-item">
+            <a class="nav-link active" href="#overview">
+              <span><i class="bi bi-speedometer2 me-2"></i>Overview</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#charts-alerts">
+              <span><i class="bi bi-bar-chart-line me-2"></i>Analytics &amp; Alerts</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#recent-activity">
+              <span><i class="bi bi-clock-history me-2"></i>Recent Activity</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#entity-directory">
+              <span><i class="bi bi-grid-3x3-gap me-2"></i>All {{ total_entities }} Entities</span>
+              <span class="badge bg-primary-subtle text-primary">{{ total_entities }}</span>
+            </a>
+          </li>
+        </ul>
+
+        <div class="wms-nav-label">Domains &amp; Tables</div>
+        {% for group in domain_groups %}
+        <div class="mb-1 wms-sidebar-domain" data-domain="{{ group.id }}">
+          <button class="wms-domain-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#desk-dom-{{ group.id }}" aria-expanded="{% if forloop.first %}true{% else %}false{% endif %}">
+            <span class="text-truncate"><i class="bi {{ group.icon }} me-2"></i>{{ group.title }}</span>
+            <span class="d-flex align-items-center gap-1">
+              <span class="badge bg-dark border border-secondary text-light">{{ group.entity_count }}</span>
+              <i class="bi bi-chevron-down"></i>
+            </span>
+          </button>
+          <div class="collapse {% if forloop.first %}show{% endif %}" id="desk-dom-{{ group.id }}">
+            {% for entity in group.entities %}
+            <a class="wms-subnav-link wms-sidebar-entity" href="{{ entity.admin_url }}" data-search="{{ entity.name|lower }} {{ entity.table_name|lower }} {{ group.title|lower }}">
+              <span class="text-truncate">{{ entity.name }}</span>
+              <span class="badge rounded-pill {% if entity.count > 0 %}bg-primary text-white{% else %}bg-secondary bg-opacity-25 text-secondary{% endif %} ms-1">
+                {{ entity.count }}
+              </span>
+            </a>
+            {% endfor %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </aside>
+
+    <!-- Main Dashboard Content -->
+    <main class="wms-main">
+      <!-- Header Banner -->
+      <section id="overview" class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+        <div>
+          <h1 class="h4 fw-bold mb-1">Warehouse &amp; Logistics Operations</h1>
+          <p class="text-muted small mb-0">
+            Live SQLite telemetry across <strong>{{ total_entities }}</strong> registered Django models
+            ({{ populated_entities }} populated, <strong>{{ total_records }}</strong> total records).
+          </p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          <a href="/admin/warehouse/product/" class="btn btn-outline-primary btn-sm">
+            <i class="bi bi-plus-circle me-1"></i>Catalog
+          </a>
+          <a href="/admin/warehouse/salesorder/" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-cart-check me-1"></i>Sales Orders
+          </a>
+          <a href="/admin/warehouse/shipment/" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-truck me-1"></i>Shipments
+          </a>
+        </div>
+      </section>
+
+      <!-- KPI Stat Cards -->
+      <section class="row g-3 mb-4">
+        <div class="col-12 col-sm-6 col-xl-3">
+          <div class="wms-kpi-card">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+              <div>
+                <div class="text-muted small fw-semibold text-uppercase">Products &amp; SKUs</div>
+                <div class="wms-kpi-value mt-1">{{ total_products }}</div>
+              </div>
+              <div class="wms-kpi-icon bg-primary-subtle text-primary">
+                <i class="bi bi-upc-scan"></i>
+              </div>
+            </div>
+            <div class="d-flex justify-content-between align-items-center small text-muted">
+              <span>{{ total_lots }} lot/batch records</span>
+              <a href="/admin/warehouse/product/" class="text-decoration-none fw-semibold">Manage <i class="bi bi-arrow-right-short"></i></a>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-xl-3">
+          <div class="wms-kpi-card">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+              <div>
+                <div class="text-muted small fw-semibold text-uppercase">Branches &amp; Storage</div>
+                <div class="wms-kpi-value mt-1">{{ total_branches }}</div>
+              </div>
+              <div class="wms-kpi-icon bg-info-subtle text-info">
+                <i class="bi bi-building"></i>
+              </div>
+            </div>
+            <div class="d-flex justify-content-between align-items-center small text-muted">
+              <span>{{ total_locations }} storage locations</span>
+              <a href="/admin/warehouse/branch/" class="text-decoration-none fw-semibold">Manage <i class="bi bi-arrow-right-short"></i></a>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-xl-3">
+          <div class="wms-kpi-card">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+              <div>
+                <div class="text-muted small fw-semibold text-uppercase">Total Orders</div>
+                <div class="wms-kpi-value mt-1">{{ total_orders }}</div>
+              </div>
+              <div class="wms-kpi-icon bg-warning-subtle text-warning">
+                <i class="bi bi-receipt-cutoff"></i>
+              </div>
+            </div>
+            <div class="d-flex justify-content-between align-items-center small text-muted">
+              <span>{{ sales_orders }} Sales / {{ purchase_orders }} Purchase</span>
+              <a href="/admin/warehouse/salesorder/" class="text-decoration-none fw-semibold">Orders <i class="bi bi-arrow-right-short"></i></a>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-xl-3">
+          <div class="wms-kpi-card">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+              <div>
+                <div class="text-muted small fw-semibold text-uppercase">Shipments &amp; Fleet</div>
+                <div class="wms-kpi-value mt-1">{{ total_shipments }}</div>
+              </div>
+              <div class="wms-kpi-icon bg-success-subtle text-success">
+                <i class="bi bi-truck"></i>
+              </div>
+            </div>
+            <div class="d-flex justify-content-between align-items-center small text-muted">
+              <span>{{ active_vehicles }}/{{ total_vehicles }} active vehicles</span>
+              <a href="/admin/warehouse/vehicle/" class="text-decoration-none fw-semibold">Fleet <i class="bi bi-arrow-right-short"></i></a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Charts & Operational Alerts Row -->
+      <section id="charts-alerts" class="row g-3 mb-4">
+        <div class="col-12 col-lg-7">
+          <div class="wms-panel h-100">
+            <div class="wms-panel-header">
+              <div>
+                <h2 class="h6 fw-bold mb-0">WMS Analytics &amp; Coverage</h2>
+                <small class="text-muted" id="chartSubtitle">Entities &amp; live records across 7 operational domains</small>
+              </div>
+              <div class="btn-group btn-group-sm" role="group" aria-label="Chart switcher">
+                <button type="button" class="btn btn-primary active" id="btnChartDomain">Domain Overview</button>
+                <button type="button" class="btn btn-outline-primary" id="btnChartOps">{{ chart_data.operations.title }}</button>
+              </div>
+            </div>
+            <div class="p-3">
+              <div class="wms-chart-container">
+                <canvas id="wmsMainChart"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-12 col-lg-5">
+          <div class="wms-panel h-100">
+            <div class="wms-panel-header">
+              <div>
+                <h2 class="h6 fw-bold mb-0">Operational Alerts</h2>
+                <small class="text-muted">Live status checks from database tables</small>
+              </div>
+              <span class="badge bg-dark">{{ alerts|length }} Active</span>
+            </div>
+            <div class="p-3 d-flex flex-column gap-2">
+              {% for alert in alerts %}
+              <div class="wms-alert-item severity-{{ alert.severity }}">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <span class="badge bg-{{ alert.severity }}{% if alert.severity == 'warning' %} text-dark{% endif %}">
+                    {{ alert.badge }}
+                  </span>
+                  <a href="{{ alert.url }}" class="small text-decoration-none fw-semibold">Open <i class="bi bi-box-arrow-up-right"></i></a>
+                </div>
+                <div class="fw-semibold small">{{ alert.title }}</div>
+                <div class="text-muted" style="font-size: 0.78rem;">{{ alert.detail }}</div>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Recent Activity Table -->
+      <section id="recent-activity" class="wms-panel mb-4">
+        <div class="wms-panel-header">
+          <div>
+            <h2 class="h6 fw-bold mb-0">Recent Database Activity</h2>
+            <small class="text-muted">Latest records across operational, inventory, and fleet tables</small>
+          </div>
+          <a href="/admin/" class="btn btn-sm btn-outline-secondary">View All in Admin</a>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Entity</th>
+                <th>Category</th>
+                <th>Record</th>
+                <th>Status / Type</th>
+                <th>Created</th>
+                <th class="text-end">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for item in recent_activity %}
+              <tr>
+                <td class="fw-semibold">{{ item.entity }}</td>
+                <td><span class="text-muted small">{{ item.category }}</span></td>
+                <td>{{ item.label }}</td>
+                <td>
+                  <span class="badge bg-{{ item.badge_color }}-subtle text-{{ item.badge_color }} border border-{{ item.badge_color }}-subtle">
+                    {{ item.badge }}
+                  </span>
+                </td>
+                <td class="text-muted small">
+                  {% if item.created_at %}{{ item.created_at|date:"Y-m-d H:i" }}{% else %}—{% endif %}
+                </td>
+                <td class="text-end">
+                  <a href="{{ item.admin_url }}" class="btn btn-sm btn-outline-primary py-0 px-2">Inspect</a>
+                </td>
+              </tr>
+              {% empty %}
+              <tr>
+                <td colspan="6" class="text-center py-4 text-muted">
+                  No operational records found yet. Use <a href="/admin/">Django Admin</a> or <code>seed_db.py</code> to populate sample data.
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Full 76+ Entity Directory -->
+      <section id="entity-directory" class="wms-panel">
+        <div class="wms-panel-header">
+          <div>
+            <h2 class="h6 fw-bold mb-0">Complete Entity Directory ({{ total_entities }} Models)</h2>
+            <small class="text-muted">Direct access to every table registered in Django Admin</small>
+          </div>
+          <div class="d-flex flex-wrap align-items-center gap-2">
+            <div class="form-check form-switch mb-0 me-2">
+              <input class="form-check-input" type="checkbox" role="switch" id="populatedOnlySwitch">
+              <label class="form-check-label small" for="populatedOnlySwitch">Populated only</label>
+            </div>
+            <span class="badge bg-secondary-subtle text-dark" id="directoryVisibleCount">{{ total_entities }} shown</span>
+          </div>
+        </div>
+
+        <!-- Domain Filter Pills -->
+        <div class="px-3 pt-3 pb-2 border-bottom bg-light-subtle d-flex flex-wrap gap-1" id="domainFilterPills">
+          <button type="button" class="btn btn-sm btn-primary active" data-domain="all">All ({{ total_entities }})</button>
+          {% for group in domain_groups %}
+          <button type="button" class="btn btn-sm btn-outline-secondary" data-domain="{{ group.id }}">
+            <i class="bi {{ group.icon }} me-1"></i>{{ group.title }} ({{ group.entity_count }})
+          </button>
+          {% endfor %}
+        </div>
+
+        <div class="p-3">
+          <div class="row g-2" id="entityGrid">
+            {% for entity in entities %}
+            <div class="col-12 col-sm-6 col-md-4 col-xl-3 wms-entity-col"
+                 data-domain="{{ entity.domain_id }}"
+                 data-count="{{ entity.count }}"
+                 data-search="{{ entity.name|lower }} {{ entity.table_name|lower }} {{ entity.domain_title|lower }}">
+              <div class="wms-entity-card d-flex flex-column justify-content-between">
+                <div>
+                  <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                    <div class="fw-semibold text-truncate" title="{{ entity.name }}">{{ entity.name }}</div>
+                    <span class="badge rounded-pill {% if entity.count > 0 %}bg-primary{% else %}bg-light text-muted border{% endif %}">
+                      {{ entity.count }}
+                    </span>
+                  </div>
+                  <div class="wms-table-code text-truncate mb-2" title="{{ entity.table_name }}">{{ entity.table_name }}</div>
+                </div>
+                <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                  <span class="badge bg-{{ entity.domain_color }}-subtle text-{{ entity.domain_color }}" style="font-size: 0.68rem;">
+                    {{ entity.domain_title }}
+                  </span>
+                  <div class="btn-group btn-group-sm">
+                    <a href="{{ entity.admin_url }}" class="btn btn-outline-secondary py-0 px-2" title="Browse {{ entity.name }}">Browse</a>
+                    <a href="{{ entity.admin_add_url }}" class="btn btn-outline-primary py-0 px-2" title="Add {{ entity.name }}">+</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+          <div id="directoryEmptyState" class="text-center py-4 text-muted d-none">
+            No matching entities found. Try clearing your search or domain filter.
+          </div>
+        </div>
+      </section>
+
+      <!-- Live SQL Reports & Views Section -->
+      <section id="live-sql-reports" class="card border-0 shadow-sm mt-4">
+        <div class="card-header bg-white border-bottom py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+          <div>
+            <h5 class="mb-0 fw-bold">
+              <i class="bi bi-terminal-fill text-primary me-2"></i>Live SQL Reports &amp; Views
+            </h5>
+            <small class="text-muted">Executing 6 SQLite Views &amp; 10 R#4 DQL Queries live against <code>db.sqlite3</code></small>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <select id="sqlReportSelect" class="form-select form-select-sm" style="min-width: 280px;">
+              {% for rep in sql_reports %}
+              <option value="{{ rep.id }}" {% if forloop.first %}selected{% endif %}>
+                [{{ rep.kind }}] {{ rep.title }} ({{ rep.row_count }} rows)
+              </option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+        <div class="card-body">
+          {% for rep in sql_reports %}
+          <div class="sql-report-panel {% if not forloop.first %}d-none{% endif %}" id="panel-{{ rep.id }}">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="badge bg-primary-subtle text-primary border border-primary-subtle">{{ rep.kind }}</span>
+              <span class="text-muted small">{{ rep.row_count }} row(s) returned</span>
+            </div>
+            <pre class="bg-dark text-light p-3 rounded small mb-3" style="max-height: 180px; overflow: auto;"><code>{{ rep.sql }}</code></pre>
+            {% if rep.error %}
+            <div class="alert alert-danger mb-0">{{ rep.error }}</div>
+            {% else %}
+            <div class="table-responsive">
+              <table class="table table-sm table-striped table-hover align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    {% for col in rep.columns %}
+                    <th class="small text-uppercase text-muted">{{ col }}</th>
+                    {% endfor %}
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for row in rep.rows %}
+                  <tr>
+                    {% for cell in row %}
+                    <td class="small">{{ cell }}</td>
+                    {% endfor %}
+                  </tr>
+                  {% empty %}
+                  <tr><td colspan="{{ rep.columns|length }}" class="text-center text-muted py-3">No rows returned.</td></tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+            {% endif %}
+          </div>
+          {% endfor %}
+        </div>
+      </section>
+    </main>
+  </div>
+
+  {{ chart_data|json_script:"wms-chart-data" }}
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script>
+    (function () {
+      // 1. Desktop Sidebar Collapse
+      const sidebarToggleBtn = document.getElementById("sidebarToggleBtn");
+      const desktopSidebar = document.getElementById("desktopSidebar");
+      if (sidebarToggleBtn && desktopSidebar) {
+        sidebarToggleBtn.addEventListener("click", function () {
+          desktopSidebar.classList.toggle("collapsed");
+        });
+      }
+
+      // 2. Global Search + Domain + Populated Filter
+      const searchInput = document.getElementById("globalSearchInput");
+      const populatedSwitch = document.getElementById("populatedOnlySwitch");
+      const domainButtons = document.querySelectorAll("#domainFilterPills button");
+      const entityCols = document.querySelectorAll(".wms-entity-col");
+      const sidebarEntities = document.querySelectorAll(".wms-sidebar-entity");
+      const visibleCountBadge = document.getElementById("directoryVisibleCount");
+      const emptyState = document.getElementById("directoryEmptyState");
+
+      let activeDomain = "all";
+
+      function applyFilters() {
+        const query = (searchInput ? searchInput.value : "").trim().toLowerCase();
+        const populatedOnly = populatedSwitch ? populatedSwitch.checked : false;
+        let visibleCount = 0;
+
+        entityCols.forEach(function (col) {
+          const matchesDomain = activeDomain === "all" || col.dataset.domain === activeDomain;
+          const matchesQuery = !query || col.dataset.search.includes(query);
+          const matchesPopulated = !populatedOnly || parseInt(col.dataset.count, 10) > 0;
+          const show = matchesDomain && matchesQuery && matchesPopulated;
+          col.classList.toggle("d-none", !show);
+          if (show) visibleCount += 1;
+        });
+
+        sidebarEntities.forEach(function (link) {
+          const matchesQuery = !query || link.dataset.search.includes(query);
+          link.classList.toggle("d-none", !matchesQuery);
+        });
+
+        if (visibleCountBadge) visibleCountBadge.textContent = visibleCount + " shown";
+        if (emptyState) emptyState.classList.toggle("d-none", visibleCount > 0);
+      }
+
+      if (searchInput) {
+        searchInput.addEventListener("input", applyFilters);
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "/" && document.activeElement !== searchInput && !["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) {
+            e.preventDefault();
+            searchInput.focus();
+          }
+        });
+      }
+
+      if (populatedSwitch) {
+        populatedSwitch.addEventListener("change", applyFilters);
+      }
+
+      domainButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          domainButtons.forEach(function (b) {
+            b.classList.remove("btn-primary", "active");
+            b.classList.add("btn-outline-secondary");
+          });
+          btn.classList.remove("btn-outline-secondary");
+          btn.classList.add("btn-primary", "active");
+          activeDomain = btn.dataset.domain;
+          applyFilters();
+        });
+      });
+
+      // 3. Chart.js Rendering
+      const chartDataEl = document.getElementById("wms-chart-data");
+      const canvas = document.getElementById("wmsMainChart");
+      if (chartDataEl && canvas && typeof Chart !== "undefined") {
+        const chartData = JSON.parse(chartDataEl.textContent);
+        const btnDomain = document.getElementById("btnChartDomain");
+        const btnOps = document.getElementById("btnChartOps");
+        const subtitle = document.getElementById("chartSubtitle");
+        let activeChart = null;
+
+        function renderDomainChart() {
+          if (activeChart) activeChart.destroy();
+          if (subtitle) subtitle.textContent = "Entities & live records across 7 operational domains";
+          activeChart = new Chart(canvas, {
+            type: "bar",
+            data: {
+              labels: chartData.domain.labels,
+              datasets: [
+                {
+                  label: "Models (Tables)",
+                  data: chartData.domain.entity_counts,
+                  backgroundColor: "rgba(37, 99, 235, 0.78)",
+                  borderRadius: 6
+                },
+                {
+                  label: "Live Records",
+                  data: chartData.domain.record_counts,
+                  backgroundColor: "rgba(14, 165, 233, 0.78)",
+                  borderRadius: 6
+                }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: { position: "top" }
+              },
+              scales: {
+                y: { beginAtZero: true, ticks: { precision: 0 } }
+              }
+            }
+          });
+        }
+
+        function renderOpsChart() {
+          if (activeChart) activeChart.destroy();
+          if (subtitle) subtitle.textContent = chartData.operations.title;
+          activeChart = new Chart(canvas, {
+            type: "doughnut",
+            data: {
+              labels: chartData.operations.labels,
+              datasets: [
+                {
+                  data: chartData.operations.values,
+                  backgroundColor: [
+                    "#2563eb", "#0ea5e9", "#16a34a", "#f59e0b", "#dc3545", "#64748b", "#8b5cf6"
+                  ],
+                  borderWidth: 2
+                }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: { position: "right" }
+              }
+            }
+          });
+        }
+
+        renderDomainChart();
+
+        if (btnDomain && btnOps) {
+          btnDomain.addEventListener("click", function () {
+            btnDomain.classList.replace("btn-outline-primary", "btn-primary");
+            btnDomain.classList.add("active");
+            btnOps.classList.replace("btn-primary", "btn-outline-primary");
+            btnOps.classList.remove("active");
+            renderDomainChart();
+          });
+          btnOps.addEventListener("click", function () {
+            btnOps.classList.replace("btn-outline-primary", "btn-primary");
+            btnOps.classList.add("active");
+            btnDomain.classList.replace("btn-primary", "btn-outline-primary");
+            btnDomain.classList.remove("active");
+            renderOpsChart();
+          });
+        }
+      }
+
+      // 4. Live SQL Report Switcher
+      const sqlSelect = document.getElementById("sqlReportSelect");
+      if (sqlSelect) {
+        sqlSelect.addEventListener("change", function () {
+          document.querySelectorAll(".sql-report-panel").forEach(function (el) {
+            el.classList.add("d-none");
+          });
+          const target = document.getElementById("panel-" + sqlSelect.value);
+          if (target) target.classList.remove("d-none");
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

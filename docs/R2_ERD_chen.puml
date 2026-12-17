@@ -1,0 +1,1553 @@
+' ============================================================================
+' Core Overview: 12-Entity Chen ERD
+' ============================================================================
+@startchen
+title Core Overview: 12-Entity Chen ERD
+
+' --- Primary Entities ---
+entity Company {
+  id <<key>>
+  name
+  code
+  description
+  address {
+    street
+    city
+    country
+  }
+  phone <<multi>>
+  email
+  website
+  is_active
+  created_at
+}
+
+entity Branch {
+  id <<key>>
+  name
+  code
+  address {
+    street
+    city
+    country
+  }
+  phone <<multi>>
+  email
+  is_active
+  created_at
+}
+
+entity WarehouseZone {
+  id <<key>>
+  name
+  code
+  description
+  area_sqm
+  is_active
+  created_at
+}
+
+entity StorageLocation {
+  id <<key>>
+  code
+  is_active
+  created_at
+}
+
+entity Product {
+  id <<key>>
+  sku
+  name
+  description
+  unit_of_measure
+  weight_per_unit
+  reorder_point
+  max_stock_level
+  is_active
+  created_at
+  dimensions {
+    length_cm
+    width_cm
+    height_cm
+  }
+}
+
+entity Supplier {
+  id <<key>>
+  name
+  code
+  description
+  address {
+    street
+    city
+    country
+  }
+  phone <<multi>>
+  email
+  tax_id
+  contact_person
+  payment_terms
+  credit_limit
+  is_active
+  created_at
+}
+
+entity PurchaseOrder {
+  id <<key>>
+  po_number
+  status
+  order_date
+  expected_delivery
+  delivered_date
+  total_amount <<derived>>
+  tax_amount
+  notes
+  created_at
+  approved_at
+}
+
+entity PurchaseOrderLine <<weak>> {
+  id <<key>>
+  quantity_ordered
+  quantity_received
+  unit_price
+  total_price <<derived>>
+  expected_date
+}
+
+entity Customer {
+  id <<key>>
+  name
+  code
+  description
+  address {
+    street
+    city
+    country
+  }
+  phone <<multi>>
+  email
+  tax_id
+  credit_limit
+  payment_terms
+  is_active
+  created_at
+}
+
+entity SalesOrder {
+  id <<key>>
+  order_number
+  status
+  order_date
+  expected_delivery
+  delivered_date
+  subtotal
+  tax_amount
+  total_amount <<derived>>
+  discount_percent
+  payment_term
+  notes
+  created_at
+  delivered_at
+}
+
+entity SalesOrderLine <<weak>> {
+  id <<key>>
+  quantity
+  unit_price
+  total_price <<derived>>
+  notes
+}
+
+entity Invoice {
+  id <<key>>
+  invoice_id
+  invoice_type
+  issue_date
+  due_date
+  total_amount <<derived>>
+  tax_amount
+  status
+  created_at
+  paid_at
+}
+
+' --- Relationships ---
+relationship Rel_Branch_Company { }
+relationship Rel_WarehouseZone_Branch { }
+relationship Rel_StorageLocation_Zone { }
+relationship Rel_PurchaseOrder_Supplier { }
+relationship Rel_PurchaseOrder_Branch { }
+relationship Rel_PurchaseOrderLine_PurchaseOrder <<identifying>> { }
+relationship Rel_PurchaseOrderLine_Product { }
+relationship Rel_SalesOrder_Customer { }
+relationship Rel_SalesOrder_Branch { }
+relationship Rel_SalesOrderLine_SalesOrder <<identifying>> { }
+relationship Rel_SalesOrderLine_Product { }
+relationship Rel_SalesOrderLine_WarehouseLocation { }
+relationship Rel_Invoice_SalesOrder { }
+relationship Rel_Invoice_PurchaseOrder { }
+relationship Rel_Invoice_Branch { }
+
+' --- Participation & Cardinality Links ---
+Company -(0,N)- Rel_Branch_Company
+Rel_Branch_Company -(1,1)- Branch
+Branch -(0,N)- Rel_WarehouseZone_Branch
+Rel_WarehouseZone_Branch -(1,1)- WarehouseZone
+WarehouseZone -(0,N)- Rel_StorageLocation_Zone
+Rel_StorageLocation_Zone -(1,1)- StorageLocation
+Supplier -(0,N)- Rel_PurchaseOrder_Supplier
+Rel_PurchaseOrder_Supplier -(1,1)- PurchaseOrder
+Branch -(0,N)- Rel_PurchaseOrder_Branch
+Rel_PurchaseOrder_Branch -(1,1)- PurchaseOrder
+PurchaseOrder -(0,N)- Rel_PurchaseOrderLine_PurchaseOrder
+Rel_PurchaseOrderLine_PurchaseOrder =N= PurchaseOrderLine
+Product -(0,N)- Rel_PurchaseOrderLine_Product
+Rel_PurchaseOrderLine_Product -(1,1)- PurchaseOrderLine
+Customer -(0,N)- Rel_SalesOrder_Customer
+Rel_SalesOrder_Customer -(1,1)- SalesOrder
+Branch -(0,N)- Rel_SalesOrder_Branch
+Rel_SalesOrder_Branch -(1,1)- SalesOrder
+SalesOrder -(0,N)- Rel_SalesOrderLine_SalesOrder
+Rel_SalesOrderLine_SalesOrder =N= SalesOrderLine
+Product -(0,N)- Rel_SalesOrderLine_Product
+Rel_SalesOrderLine_Product -(1,1)- SalesOrderLine
+StorageLocation -(0,N)- Rel_SalesOrderLine_WarehouseLocation
+Rel_SalesOrderLine_WarehouseLocation -(0,1)- SalesOrderLine
+SalesOrder -(0,N)- Rel_Invoice_SalesOrder
+Rel_Invoice_SalesOrder -(0,1)- Invoice
+PurchaseOrder -(0,N)- Rel_Invoice_PurchaseOrder
+Rel_Invoice_PurchaseOrder -(0,1)- Invoice
+Branch -(0,N)- Rel_Invoice_Branch
+Rel_Invoice_Branch -(1,1)- Invoice
+
+@endchen
+
+' ============================================================================
+' Domain 1: Warehouse & Inventory (22 Entities)
+' ============================================================================
+@startchen
+title Domain 1: Warehouse & Inventory (22 Entities)
+
+' --- Primary Entities ---
+entity ProductCategory {
+  id <<key>>
+  name
+  code
+  description
+  is_active
+  created_at
+}
+
+entity Brand {
+  id <<key>>
+  name
+  code
+  country_of_origin
+  is_active
+  created_at
+}
+
+entity Product {
+  id <<key>>
+  sku
+  name
+  description
+  unit_of_measure
+  weight_per_unit
+  reorder_point
+  max_stock_level
+  is_active
+  created_at
+  dimensions {
+    length_cm
+    width_cm
+    height_cm
+  }
+}
+
+entity ProductVariant {
+  id <<key>>
+  name
+  sku_suffix
+  attributes <<multi>>
+  is_active
+  created_at
+}
+
+entity LotBatch {
+  id <<key>>
+  lot_number
+  batch_number
+  production_date
+  expiration_date
+  quantity
+  country_of_origin
+  received_date
+  is_active
+  created_at
+}
+
+entity Tag {
+  id <<key>>
+  name
+  description
+  color
+  created_at
+}
+
+entity ProductTag {
+  id <<key>>
+}
+
+entity WarehouseZone {
+  id <<key>>
+  name
+  code
+  description
+  area_sqm
+  is_active
+  created_at
+}
+
+entity Aisle {
+  id <<key>>
+  code
+  length_m
+  is_active
+  created_at
+}
+
+entity Rack {
+  id <<key>>
+  level
+  position
+  capacity_pallets
+  is_active
+  created_at
+}
+
+entity Shelf {
+  id <<key>>
+  level
+  position
+  capacity_units
+  is_active
+  created_at
+}
+
+entity StorageLocation {
+  id <<key>>
+  code
+  is_active
+  created_at
+}
+
+entity InventoryCount {
+  id <<key>>
+  name
+  count_date
+  status
+  notes
+  created_at
+  completed_at
+}
+
+entity InventoryCountLine <<weak>> {
+  id <<key>>
+  expected_quantity
+  actual_quantity
+  variance <<derived>>
+  variance_percentage <<derived>>
+  notes
+}
+
+entity StockMovement {
+  id <<key>>
+  reference_number
+  movement_type
+  status
+  created_at
+}
+
+entity StockMovementLine <<weak>> {
+  id <<key>>
+  quantity
+  previous_quantity
+  new_quantity
+  unit_cost
+  total_value <<derived>>
+}
+
+entity Reservation {
+  id <<key>>
+  reservation_id
+  created_at
+  confirmed_at
+  cancelled_at
+}
+
+entity ReservationLine <<weak>> {
+  id <<key>>
+  quantity_reserved
+  quantity_allocated
+  order_ref
+}
+
+entity InventoryAdjustment {
+  id <<key>>
+  adjustment_id
+  adjustment_type
+  reason
+  status
+  created_at
+  approved_at
+}
+
+entity AdjustmentLine <<weak>> {
+  id <<key>>
+  old_quantity
+  new_quantity
+  reason_detail
+  unit_cost
+}
+
+entity Replenishment {
+  id <<key>>
+  replenishment_id
+  replenishment_type
+  status
+  created_at
+  completed_at
+}
+
+entity ReplenishmentLine <<weak>> {
+  id <<key>>
+  quantity
+  reason
+}
+
+' --- Referenced Cross-Domain Entities (Stubs) ---
+entity Branch {
+  id <<key>>
+  name
+}
+
+entity UserProfile {
+  id <<key>>
+  employee_id
+}
+
+' --- Relationships ---
+relationship Rel_ProductCategory_Parent { }
+relationship Rel_Product_Brand { }
+relationship Rel_Product_Category { }
+relationship Rel_ProductVariant_Product { }
+relationship Rel_LotBatch_Product { }
+relationship Rel_ProductTag_Product { }
+relationship Rel_ProductTag_Tag { }
+relationship Rel_WarehouseZone_Branch { }
+relationship Rel_Aisle_Zone { }
+relationship Rel_Rack_Aisle { }
+relationship Rel_Shelf_Rack { }
+relationship Rel_StorageLocation_Zone { }
+relationship Rel_StorageLocation_Aisle { }
+relationship Rel_StorageLocation_Rack { }
+relationship Rel_StorageLocation_Shelf { }
+relationship Rel_InventoryCount_Branch { }
+relationship Rel_InventoryCount_Zone { }
+relationship Rel_InventoryCountLine_Count <<identifying>> { }
+relationship Rel_InventoryCountLine_StorageLocation { }
+relationship Rel_InventoryCountLine_CheckedBy { }
+relationship Rel_StockMovement_Branch { }
+relationship Rel_StockMovement_CreatedBy { }
+relationship Rel_StockMovementLine_Movement <<identifying>> { }
+relationship Rel_StockMovementLine_Product { }
+relationship Rel_StockMovementLine_StorageLocation { }
+relationship Rel_Reservation_CreatedBy { }
+relationship Rel_ReservationLine_Reservation <<identifying>> { }
+relationship Rel_ReservationLine_Product { }
+relationship Rel_ReservationLine_StorageLocation { }
+relationship Rel_InventoryAdjustment_Branch { }
+relationship Rel_InventoryAdjustment_AdjustedBy { }
+relationship Rel_InventoryAdjustment_ApprovedBy { }
+relationship Rel_AdjustmentLine_Adjustment <<identifying>> { }
+relationship Rel_AdjustmentLine_Product { }
+relationship Rel_AdjustmentLine_StorageLocation { }
+relationship Rel_Replenishment_Branch { }
+relationship Rel_Replenishment_CreatedBy { }
+relationship Rel_ReplenishmentLine_Replenishment <<identifying>> { }
+relationship Rel_ReplenishmentLine_Product { }
+relationship Rel_ReplenishmentLine_StorageLocation { }
+
+' --- Participation & Cardinality Links ---
+ProductCategory -(0,N)- Rel_ProductCategory_Parent
+Rel_ProductCategory_Parent -(0,1)- ProductCategory
+Brand -(0,N)- Rel_Product_Brand
+Rel_Product_Brand -(0,1)- Product
+ProductCategory -(0,N)- Rel_Product_Category
+Rel_Product_Category -(1,1)- Product
+Product -(0,N)- Rel_ProductVariant_Product
+Rel_ProductVariant_Product -(0,1)- ProductVariant
+Product -(0,N)- Rel_LotBatch_Product
+Rel_LotBatch_Product -(1,1)- LotBatch
+Product -(0,N)- Rel_ProductTag_Product
+Rel_ProductTag_Product -(1,1)- ProductTag
+Tag -(0,N)- Rel_ProductTag_Tag
+Rel_ProductTag_Tag -(1,1)- ProductTag
+Branch -(0,N)- Rel_WarehouseZone_Branch
+Rel_WarehouseZone_Branch -(1,1)- WarehouseZone
+WarehouseZone -(0,N)- Rel_Aisle_Zone
+Rel_Aisle_Zone -(1,1)- Aisle
+Aisle -(0,N)- Rel_Rack_Aisle
+Rel_Rack_Aisle -(1,1)- Rack
+Rack -(0,N)- Rel_Shelf_Rack
+Rel_Shelf_Rack -(1,1)- Shelf
+WarehouseZone -(0,N)- Rel_StorageLocation_Zone
+Rel_StorageLocation_Zone -(1,1)- StorageLocation
+Aisle -(0,N)- Rel_StorageLocation_Aisle
+Rel_StorageLocation_Aisle -(1,1)- StorageLocation
+Rack -(0,N)- Rel_StorageLocation_Rack
+Rel_StorageLocation_Rack -(1,1)- StorageLocation
+Shelf -(0,N)- Rel_StorageLocation_Shelf
+Rel_StorageLocation_Shelf -(1,1)- StorageLocation
+Branch -(0,N)- Rel_InventoryCount_Branch
+Rel_InventoryCount_Branch -(1,1)- InventoryCount
+WarehouseZone -(0,N)- Rel_InventoryCount_Zone
+Rel_InventoryCount_Zone -(0,1)- InventoryCount
+InventoryCount -(0,N)- Rel_InventoryCountLine_Count
+Rel_InventoryCountLine_Count =N= InventoryCountLine
+StorageLocation -(0,N)- Rel_InventoryCountLine_StorageLocation
+Rel_InventoryCountLine_StorageLocation -(1,1)- InventoryCountLine
+UserProfile -(0,N)- Rel_InventoryCountLine_CheckedBy
+Rel_InventoryCountLine_CheckedBy -(0,1)- InventoryCountLine
+Branch -(0,N)- Rel_StockMovement_Branch
+Rel_StockMovement_Branch -(1,1)- StockMovement
+UserProfile -(0,N)- Rel_StockMovement_CreatedBy
+Rel_StockMovement_CreatedBy -(0,1)- StockMovement
+StockMovement -(0,N)- Rel_StockMovementLine_Movement
+Rel_StockMovementLine_Movement =N= StockMovementLine
+Product -(0,N)- Rel_StockMovementLine_Product
+Rel_StockMovementLine_Product -(1,1)- StockMovementLine
+StorageLocation -(0,N)- Rel_StockMovementLine_StorageLocation
+Rel_StockMovementLine_StorageLocation -(1,1)- StockMovementLine
+UserProfile -(0,N)- Rel_Reservation_CreatedBy
+Rel_Reservation_CreatedBy -(0,1)- Reservation
+Reservation -(0,N)- Rel_ReservationLine_Reservation
+Rel_ReservationLine_Reservation =N= ReservationLine
+Product -(0,N)- Rel_ReservationLine_Product
+Rel_ReservationLine_Product -(1,1)- ReservationLine
+StorageLocation -(0,N)- Rel_ReservationLine_StorageLocation
+Rel_ReservationLine_StorageLocation -(1,1)- ReservationLine
+Branch -(0,N)- Rel_InventoryAdjustment_Branch
+Rel_InventoryAdjustment_Branch -(1,1)- InventoryAdjustment
+UserProfile -(0,N)- Rel_InventoryAdjustment_AdjustedBy
+Rel_InventoryAdjustment_AdjustedBy -(1,1)- InventoryAdjustment
+UserProfile -(0,N)- Rel_InventoryAdjustment_ApprovedBy
+Rel_InventoryAdjustment_ApprovedBy -(0,1)- InventoryAdjustment
+InventoryAdjustment -(0,N)- Rel_AdjustmentLine_Adjustment
+Rel_AdjustmentLine_Adjustment =N= AdjustmentLine
+Product -(0,N)- Rel_AdjustmentLine_Product
+Rel_AdjustmentLine_Product -(1,1)- AdjustmentLine
+StorageLocation -(0,N)- Rel_AdjustmentLine_StorageLocation
+Rel_AdjustmentLine_StorageLocation -(1,1)- AdjustmentLine
+Branch -(0,N)- Rel_Replenishment_Branch
+Rel_Replenishment_Branch -(1,1)- Replenishment
+UserProfile -(0,N)- Rel_Replenishment_CreatedBy
+Rel_Replenishment_CreatedBy -(0,1)- Replenishment
+Replenishment -(0,N)- Rel_ReplenishmentLine_Replenishment
+Rel_ReplenishmentLine_Replenishment =N= ReplenishmentLine
+Product -(0,N)- Rel_ReplenishmentLine_Product
+Rel_ReplenishmentLine_Product -(1,1)- ReplenishmentLine
+StorageLocation -(0,N)- Rel_ReplenishmentLine_StorageLocation
+Rel_ReplenishmentLine_StorageLocation -(1,1)- ReplenishmentLine
+
+@endchen
+
+' ============================================================================
+' Domain 2: Procurement & Outbound (24 Entities)
+' ============================================================================
+@startchen
+title Domain 2: Procurement & Outbound (24 Entities)
+
+' --- Primary Entities ---
+entity Supplier {
+  id <<key>>
+  name
+  code
+  description
+  address {
+    street
+    city
+    country
+  }
+  phone <<multi>>
+  email
+  tax_id
+  contact_person
+  payment_terms
+  credit_limit
+  is_active
+  created_at
+}
+
+entity Customer {
+  id <<key>>
+  name
+  code
+  description
+  address {
+    street
+    city
+    country
+  }
+  phone <<multi>>
+  email
+  tax_id
+  credit_limit
+  payment_terms
+  is_active
+  created_at
+}
+
+entity PurchaseOrder {
+  id <<key>>
+  po_number
+  status
+  order_date
+  expected_delivery
+  delivered_date
+  total_amount <<derived>>
+  tax_amount
+  notes
+  created_at
+  approved_at
+}
+
+entity PurchaseOrderLine <<weak>> {
+  id <<key>>
+  quantity_ordered
+  quantity_received
+  unit_price
+  total_price <<derived>>
+  expected_date
+}
+
+entity SalesOrder {
+  id <<key>>
+  order_number
+  status
+  order_date
+  expected_delivery
+  delivered_date
+  subtotal
+  tax_amount
+  total_amount <<derived>>
+  discount_percent
+  payment_term
+  notes
+  created_at
+  delivered_at
+}
+
+entity SalesOrderLine <<weak>> {
+  id <<key>>
+  quantity
+  unit_price
+  total_price <<derived>>
+  notes
+}
+
+entity PickingTask {
+  id <<key>>
+  task_id
+  status
+  priority
+  started_at
+  completed_at
+  created_at
+}
+
+entity PickingTaskLine <<weak>> {
+  id <<key>>
+  quantity_to_pick
+  quantity_picked
+  notes
+}
+
+entity PackingTask {
+  id <<key>>
+  task_id
+  status
+  started_at
+  completed_at
+  created_at
+}
+
+entity PackingTaskLine <<weak>> {
+  id <<key>>
+  quantity_to_pack
+  quantity_packed
+  notes
+}
+
+entity LoadingTask {
+  id <<key>>
+  task_id
+  status
+  started_at
+  completed_at
+  created_at
+}
+
+entity LoadingTaskLine <<weak>> {
+  id <<key>>
+  quantity_to_load
+  quantity_loaded
+  notes
+}
+
+entity Shipment {
+  id <<key>>
+  shipment_id
+  shipment_type
+  status
+  scheduled_departure
+  actual_departure
+  scheduled_arrival
+  actual_arrival
+  total_weight
+  total_volume
+  notes
+  created_at
+  delivered_at
+}
+
+entity ShipmentLine <<weak>> {
+  id <<key>>
+  quantity
+  unit
+  notes
+}
+
+entity DeliveryNote {
+  id <<key>>
+  delivery_note_id
+  delivery_date
+  status
+  notes
+  created_at
+}
+
+entity DeliveryNoteLine <<weak>> {
+  id <<key>>
+  quantity_delivered
+  quantity_ordered
+  notes
+}
+
+entity ReturnRequest {
+  id <<key>>
+  return_id
+  status
+  return_reason
+  return_date
+  created_at
+  completed_at
+}
+
+entity ReturnLine <<weak>> {
+  id <<key>>
+  quantity_returned
+  quantity_accepted
+  quantity_rejected
+  reason
+  notes
+}
+
+entity DamageReport {
+  id <<key>>
+  damage_id
+  reported_at
+  status
+  cause
+  notes
+}
+
+entity DamageLine <<weak>> {
+  id <<key>>
+  quantity_damaged
+  cause_detail
+  notes
+}
+
+entity Warranty {
+  id <<key>>
+  warranty_id
+  purchase_date
+  warranty_start
+  warranty_end
+  terms
+  is_active
+  created_at
+}
+
+entity CustomerComplaint {
+  id <<key>>
+  complaint_id
+  complaint_type
+  status
+  description
+  resolved_at
+  created_at
+}
+
+entity QualityInspection {
+  id <<key>>
+  inspection_id
+  inspection_type
+  related_entity_type
+  related_entity_id
+  inspection_date
+  passed
+  notes
+  rework_required
+}
+
+entity InspectionLine <<weak>> {
+  id <<key>>
+  test_result
+  passed
+  notes
+}
+
+' --- Referenced Cross-Domain Entities (Stubs) ---
+entity Branch {
+  id <<key>>
+  name
+}
+
+entity Product {
+  id <<key>>
+  sku
+}
+
+entity Route {
+  id <<key>>
+  name
+}
+
+entity StorageLocation {
+  id <<key>>
+  code
+}
+
+entity UserProfile {
+  id <<key>>
+  employee_id
+}
+
+entity Vehicle {
+  id <<key>>
+}
+
+' --- Relationships ---
+relationship Rel_PurchaseOrder_Supplier { }
+relationship Rel_PurchaseOrder_Branch { }
+relationship Rel_PurchaseOrder_CreatedBy { }
+relationship Rel_PurchaseOrderLine_PurchaseOrder <<identifying>> { }
+relationship Rel_PurchaseOrderLine_Product { }
+relationship Rel_SalesOrder_Customer { }
+relationship Rel_SalesOrder_Branch { }
+relationship Rel_SalesOrder_CreatedBy { }
+relationship Rel_SalesOrderLine_SalesOrder <<identifying>> { }
+relationship Rel_SalesOrderLine_Product { }
+relationship Rel_SalesOrderLine_WarehouseLocation { }
+relationship Rel_PickingTask_SalesOrder { }
+relationship Rel_PickingTask_Branch { }
+relationship Rel_PickingTask_CreatedBy { }
+relationship Rel_PickingTaskLine_PickingTask <<identifying>> { }
+relationship Rel_PickingTaskLine_Product { }
+relationship Rel_PickingTaskLine_StorageLocation { }
+relationship Rel_PackingTask_Shipment { }
+relationship Rel_PackingTask_Branch { }
+relationship Rel_PackingTask_CreatedBy { }
+relationship Rel_PackingTaskLine_PackingTask <<identifying>> { }
+relationship Rel_PackingTaskLine_Product { }
+relationship Rel_PackingTaskLine_StorageLocation { }
+relationship Rel_LoadingTask_Shipment { }
+relationship Rel_LoadingTask_Branch { }
+relationship Rel_LoadingTask_CreatedBy { }
+relationship Rel_LoadingTaskLine_LoadingTask <<identifying>> { }
+relationship Rel_LoadingTaskLine_Product { }
+relationship Rel_LoadingTaskLine_StorageLocation { }
+relationship Rel_Shipment_Customer { }
+relationship Rel_Shipment_Branch { }
+relationship Rel_Shipment_Vehicle { }
+relationship Rel_Shipment_Route { }
+relationship Rel_Shipment_CreatedBy { }
+relationship Rel_ShipmentLine_Shipment <<identifying>> { }
+relationship Rel_ShipmentLine_Product { }
+relationship Rel_ShipmentLine_WarehouseLocation { }
+relationship Rel_DeliveryNote_SalesOrder { }
+relationship Rel_DeliveryNote_Branch { }
+relationship Rel_DeliveryNote_DeliveredBy { }
+relationship Rel_DeliveryNoteLine_DeliveryNote <<identifying>> { }
+relationship Rel_DeliveryNoteLine_Product { }
+relationship Rel_ReturnRequest_Customer { }
+relationship Rel_ReturnRequest_SalesOrder { }
+relationship Rel_ReturnRequest_Branch { }
+relationship Rel_ReturnRequest_ProcessedBy { }
+relationship Rel_ReturnLine_ReturnRequest <<identifying>> { }
+relationship Rel_ReturnLine_Product { }
+relationship Rel_ReturnLine_StorageLocation { }
+relationship Rel_DamageReport_Branch { }
+relationship Rel_DamageReport_ReportedBy { }
+relationship Rel_DamageLine_DamageReport <<identifying>> { }
+relationship Rel_DamageLine_Product { }
+relationship Rel_DamageLine_StorageLocation { }
+relationship Rel_Warranty_Product { }
+relationship Rel_Warranty_Customer { }
+relationship Rel_Warranty_Branch { }
+relationship Rel_CustomerComplaint_Customer { }
+relationship Rel_CustomerComplaint_Branch { }
+relationship Rel_CustomerComplaint_Product { }
+relationship Rel_CustomerComplaint_ResolvedBy { }
+relationship Rel_QualityInspection_Branch { }
+relationship Rel_QualityInspection_InspectedBy { }
+relationship Rel_InspectionLine_Inspection <<identifying>> { }
+relationship Rel_InspectionLine_Product { }
+
+' --- Participation & Cardinality Links ---
+Supplier -(0,N)- Rel_PurchaseOrder_Supplier
+Rel_PurchaseOrder_Supplier -(1,1)- PurchaseOrder
+Branch -(0,N)- Rel_PurchaseOrder_Branch
+Rel_PurchaseOrder_Branch -(1,1)- PurchaseOrder
+UserProfile -(0,N)- Rel_PurchaseOrder_CreatedBy
+Rel_PurchaseOrder_CreatedBy -(0,1)- PurchaseOrder
+PurchaseOrder -(0,N)- Rel_PurchaseOrderLine_PurchaseOrder
+Rel_PurchaseOrderLine_PurchaseOrder =N= PurchaseOrderLine
+Product -(0,N)- Rel_PurchaseOrderLine_Product
+Rel_PurchaseOrderLine_Product -(1,1)- PurchaseOrderLine
+Customer -(0,N)- Rel_SalesOrder_Customer
+Rel_SalesOrder_Customer -(1,1)- SalesOrder
+Branch -(0,N)- Rel_SalesOrder_Branch
+Rel_SalesOrder_Branch -(1,1)- SalesOrder
+UserProfile -(0,N)- Rel_SalesOrder_CreatedBy
+Rel_SalesOrder_CreatedBy -(0,1)- SalesOrder
+SalesOrder -(0,N)- Rel_SalesOrderLine_SalesOrder
+Rel_SalesOrderLine_SalesOrder =N= SalesOrderLine
+Product -(0,N)- Rel_SalesOrderLine_Product
+Rel_SalesOrderLine_Product -(1,1)- SalesOrderLine
+StorageLocation -(0,N)- Rel_SalesOrderLine_WarehouseLocation
+Rel_SalesOrderLine_WarehouseLocation -(0,1)- SalesOrderLine
+SalesOrder -(0,N)- Rel_PickingTask_SalesOrder
+Rel_PickingTask_SalesOrder -(1,1)- PickingTask
+Branch -(0,N)- Rel_PickingTask_Branch
+Rel_PickingTask_Branch -(1,1)- PickingTask
+UserProfile -(0,N)- Rel_PickingTask_CreatedBy
+Rel_PickingTask_CreatedBy -(0,1)- PickingTask
+PickingTask -(0,N)- Rel_PickingTaskLine_PickingTask
+Rel_PickingTaskLine_PickingTask =N= PickingTaskLine
+Product -(0,N)- Rel_PickingTaskLine_Product
+Rel_PickingTaskLine_Product -(1,1)- PickingTaskLine
+StorageLocation -(0,N)- Rel_PickingTaskLine_StorageLocation
+Rel_PickingTaskLine_StorageLocation -(0,1)- PickingTaskLine
+Shipment -(0,N)- Rel_PackingTask_Shipment
+Rel_PackingTask_Shipment -(1,1)- PackingTask
+Branch -(0,N)- Rel_PackingTask_Branch
+Rel_PackingTask_Branch -(1,1)- PackingTask
+UserProfile -(0,N)- Rel_PackingTask_CreatedBy
+Rel_PackingTask_CreatedBy -(0,1)- PackingTask
+PackingTask -(0,N)- Rel_PackingTaskLine_PackingTask
+Rel_PackingTaskLine_PackingTask =N= PackingTaskLine
+Product -(0,N)- Rel_PackingTaskLine_Product
+Rel_PackingTaskLine_Product -(1,1)- PackingTaskLine
+StorageLocation -(0,N)- Rel_PackingTaskLine_StorageLocation
+Rel_PackingTaskLine_StorageLocation -(0,1)- PackingTaskLine
+Shipment -(0,N)- Rel_LoadingTask_Shipment
+Rel_LoadingTask_Shipment -(1,1)- LoadingTask
+Branch -(0,N)- Rel_LoadingTask_Branch
+Rel_LoadingTask_Branch -(1,1)- LoadingTask
+UserProfile -(0,N)- Rel_LoadingTask_CreatedBy
+Rel_LoadingTask_CreatedBy -(0,1)- LoadingTask
+LoadingTask -(0,N)- Rel_LoadingTaskLine_LoadingTask
+Rel_LoadingTaskLine_LoadingTask =N= LoadingTaskLine
+Product -(0,N)- Rel_LoadingTaskLine_Product
+Rel_LoadingTaskLine_Product -(1,1)- LoadingTaskLine
+StorageLocation -(0,N)- Rel_LoadingTaskLine_StorageLocation
+Rel_LoadingTaskLine_StorageLocation -(0,1)- LoadingTaskLine
+Customer -(0,N)- Rel_Shipment_Customer
+Rel_Shipment_Customer -(1,1)- Shipment
+Branch -(0,N)- Rel_Shipment_Branch
+Rel_Shipment_Branch -(1,1)- Shipment
+Vehicle -(0,N)- Rel_Shipment_Vehicle
+Rel_Shipment_Vehicle -(0,1)- Shipment
+Route -(0,N)- Rel_Shipment_Route
+Rel_Shipment_Route -(0,1)- Shipment
+UserProfile -(0,N)- Rel_Shipment_CreatedBy
+Rel_Shipment_CreatedBy -(0,1)- Shipment
+Shipment -(0,N)- Rel_ShipmentLine_Shipment
+Rel_ShipmentLine_Shipment =N= ShipmentLine
+Product -(0,N)- Rel_ShipmentLine_Product
+Rel_ShipmentLine_Product -(1,1)- ShipmentLine
+StorageLocation -(0,N)- Rel_ShipmentLine_WarehouseLocation
+Rel_ShipmentLine_WarehouseLocation -(0,1)- ShipmentLine
+SalesOrder -(0,N)- Rel_DeliveryNote_SalesOrder
+Rel_DeliveryNote_SalesOrder -(1,1)- DeliveryNote
+Branch -(0,N)- Rel_DeliveryNote_Branch
+Rel_DeliveryNote_Branch -(1,1)- DeliveryNote
+UserProfile -(0,N)- Rel_DeliveryNote_DeliveredBy
+Rel_DeliveryNote_DeliveredBy -(0,1)- DeliveryNote
+DeliveryNote -(0,N)- Rel_DeliveryNoteLine_DeliveryNote
+Rel_DeliveryNoteLine_DeliveryNote =N= DeliveryNoteLine
+Product -(0,N)- Rel_DeliveryNoteLine_Product
+Rel_DeliveryNoteLine_Product -(1,1)- DeliveryNoteLine
+Customer -(0,N)- Rel_ReturnRequest_Customer
+Rel_ReturnRequest_Customer -(1,1)- ReturnRequest
+SalesOrder -(0,N)- Rel_ReturnRequest_SalesOrder
+Rel_ReturnRequest_SalesOrder -(0,1)- ReturnRequest
+Branch -(0,N)- Rel_ReturnRequest_Branch
+Rel_ReturnRequest_Branch -(1,1)- ReturnRequest
+UserProfile -(0,N)- Rel_ReturnRequest_ProcessedBy
+Rel_ReturnRequest_ProcessedBy -(0,1)- ReturnRequest
+ReturnRequest -(0,N)- Rel_ReturnLine_ReturnRequest
+Rel_ReturnLine_ReturnRequest =N= ReturnLine
+Product -(0,N)- Rel_ReturnLine_Product
+Rel_ReturnLine_Product -(1,1)- ReturnLine
+StorageLocation -(0,N)- Rel_ReturnLine_StorageLocation
+Rel_ReturnLine_StorageLocation -(0,1)- ReturnLine
+Branch -(0,N)- Rel_DamageReport_Branch
+Rel_DamageReport_Branch -(1,1)- DamageReport
+UserProfile -(0,N)- Rel_DamageReport_ReportedBy
+Rel_DamageReport_ReportedBy -(1,1)- DamageReport
+DamageReport -(0,N)- Rel_DamageLine_DamageReport
+Rel_DamageLine_DamageReport =N= DamageLine
+Product -(0,N)- Rel_DamageLine_Product
+Rel_DamageLine_Product -(1,1)- DamageLine
+StorageLocation -(0,N)- Rel_DamageLine_StorageLocation
+Rel_DamageLine_StorageLocation -(0,1)- DamageLine
+Product -(0,N)- Rel_Warranty_Product
+Rel_Warranty_Product -(1,1)- Warranty
+Customer -(0,N)- Rel_Warranty_Customer
+Rel_Warranty_Customer -(0,1)- Warranty
+Branch -(0,N)- Rel_Warranty_Branch
+Rel_Warranty_Branch -(1,1)- Warranty
+Customer -(0,N)- Rel_CustomerComplaint_Customer
+Rel_CustomerComplaint_Customer -(1,1)- CustomerComplaint
+Branch -(0,N)- Rel_CustomerComplaint_Branch
+Rel_CustomerComplaint_Branch -(1,1)- CustomerComplaint
+Product -(0,N)- Rel_CustomerComplaint_Product
+Rel_CustomerComplaint_Product -(0,1)- CustomerComplaint
+UserProfile -(0,N)- Rel_CustomerComplaint_ResolvedBy
+Rel_CustomerComplaint_ResolvedBy -(0,1)- CustomerComplaint
+Branch -(0,N)- Rel_QualityInspection_Branch
+Rel_QualityInspection_Branch -(1,1)- QualityInspection
+UserProfile -(0,N)- Rel_QualityInspection_InspectedBy
+Rel_QualityInspection_InspectedBy -(1,1)- QualityInspection
+QualityInspection -(0,N)- Rel_InspectionLine_Inspection
+Rel_InspectionLine_Inspection =N= InspectionLine
+Product -(0,N)- Rel_InspectionLine_Product
+Rel_InspectionLine_Product -(1,1)- InspectionLine
+
+@endchen
+
+' ============================================================================
+' Domain 3: Fleet & Finance (13 Entities)
+' ============================================================================
+@startchen
+title Domain 3: Fleet & Finance (13 Entities)
+
+' --- Primary Entities ---
+entity VehicleType {
+  id <<key>>
+  name
+  description
+  max_load_capacity
+  created_at
+}
+
+entity Vehicle {
+  id <<key>>
+  license_plate
+  brand
+  model
+  year
+  color
+  vin
+  registration_number
+  is_active
+  purchased_date
+  purchase_cost
+  created_at
+}
+
+entity Trailer {
+  id <<key>>
+  trailer_type
+  length_feet
+  capacity_pallets
+  serial_number
+  is_active
+  created_at
+}
+
+entity Route {
+  id <<key>>
+  name
+  description
+  distance_km
+  estimated_duration_min
+  is_active
+  created_at
+}
+
+entity RouteStop <<weak>> {
+  id <<key>>
+  stop_name
+  address {
+    street
+    city
+    country
+  }
+  sequence
+  is_required
+  created_at
+}
+
+entity Trip {
+  id <<key>>
+  departure_time
+  arrival_time
+  status
+  actual_distance_km
+  fuel_used_liters
+  fuel_cost
+  notes
+  created_at
+  updated_at
+}
+
+entity DriverAssignment {
+  id <<key>>
+  assigned_at
+  status
+}
+
+entity FuelRecord {
+  id <<key>>
+  liters
+  cost
+  price_per_liter <<derived>>
+  date_recorded
+  station_name
+  location
+}
+
+entity MaintenanceJob {
+  id <<key>>
+  description
+  job_type
+  scheduled_date
+  completed_date
+  cost
+  mileage_at_service
+  mechanic
+  is_completed
+  created_at
+}
+
+entity TaxRate {
+  id <<key>>
+  name
+  rate
+  description
+  is_active
+  created_at
+}
+
+entity Invoice {
+  id <<key>>
+  invoice_id
+  invoice_type
+  issue_date
+  due_date
+  total_amount <<derived>>
+  tax_amount
+  status
+  created_at
+  paid_at
+}
+
+entity InvoiceLine <<weak>> {
+  id <<key>>
+  description
+  quantity
+  unit_price
+  total_price <<derived>>
+}
+
+entity Payment {
+  id <<key>>
+  payment_id
+  amount
+  payment_method
+  transaction_id
+  payment_date
+  created_at
+}
+
+' --- Referenced Cross-Domain Entities (Stubs) ---
+entity Branch {
+  id <<key>>
+  name
+}
+
+entity Employee {
+  id <<key>>
+}
+
+entity PurchaseOrder {
+  id <<key>>
+  po_number
+}
+
+entity SalesOrder {
+  id <<key>>
+  order_number
+}
+
+entity UserProfile {
+  id <<key>>
+  employee_id
+}
+
+' --- Relationships ---
+relationship Rel_Vehicle_VehicleType { }
+relationship Rel_Trailer_Vehicle { }
+relationship Rel_Route_OriginBranch { }
+relationship Rel_Route_DestinationBranch { }
+relationship Rel_RouteStop_Route <<identifying>> { }
+relationship Rel_Trip_Vehicle { }
+relationship Rel_Trip_Route { }
+relationship Rel_Trip_Driver { }
+relationship Rel_Trip_Trailer { }
+relationship Rel_DriverAssignment_Employee { }
+relationship Rel_DriverAssignment_Trip { }
+relationship Rel_FuelRecord_Trip { }
+relationship Rel_MaintenanceJob_Vehicle { }
+relationship Rel_Invoice_SalesOrder { }
+relationship Rel_Invoice_PurchaseOrder { }
+relationship Rel_Invoice_Branch { }
+relationship Rel_Invoice_TaxRate { }
+relationship Rel_Invoice_CreatedBy { }
+relationship Rel_InvoiceLine_Invoice <<identifying>> { }
+relationship Rel_Payment_Invoice { }
+relationship Rel_Payment_Branch { }
+relationship Rel_Payment_RecordedBy { }
+
+' --- Participation & Cardinality Links ---
+VehicleType -(0,N)- Rel_Vehicle_VehicleType
+Rel_Vehicle_VehicleType -(1,1)- Vehicle
+Vehicle -(0,1)- Rel_Trailer_Vehicle
+Rel_Trailer_Vehicle =1= Trailer
+Branch -(0,N)- Rel_Route_OriginBranch
+Rel_Route_OriginBranch -(1,1)- Route
+Branch -(0,N)- Rel_Route_DestinationBranch
+Rel_Route_DestinationBranch -(1,1)- Route
+Route -(0,N)- Rel_RouteStop_Route
+Rel_RouteStop_Route =N= RouteStop
+Vehicle -(0,N)- Rel_Trip_Vehicle
+Rel_Trip_Vehicle -(1,1)- Trip
+Route -(0,N)- Rel_Trip_Route
+Rel_Trip_Route -(1,1)- Trip
+Employee -(0,N)- Rel_Trip_Driver
+Rel_Trip_Driver -(1,1)- Trip
+Trailer -(0,N)- Rel_Trip_Trailer
+Rel_Trip_Trailer -(0,1)- Trip
+Employee -(0,N)- Rel_DriverAssignment_Employee
+Rel_DriverAssignment_Employee -(1,1)- DriverAssignment
+Trip -(0,N)- Rel_DriverAssignment_Trip
+Rel_DriverAssignment_Trip -(1,1)- DriverAssignment
+Trip -(0,N)- Rel_FuelRecord_Trip
+Rel_FuelRecord_Trip -(1,1)- FuelRecord
+Vehicle -(0,N)- Rel_MaintenanceJob_Vehicle
+Rel_MaintenanceJob_Vehicle -(1,1)- MaintenanceJob
+SalesOrder -(0,N)- Rel_Invoice_SalesOrder
+Rel_Invoice_SalesOrder -(0,1)- Invoice
+PurchaseOrder -(0,N)- Rel_Invoice_PurchaseOrder
+Rel_Invoice_PurchaseOrder -(0,1)- Invoice
+Branch -(0,N)- Rel_Invoice_Branch
+Rel_Invoice_Branch -(1,1)- Invoice
+TaxRate -(0,N)- Rel_Invoice_TaxRate
+Rel_Invoice_TaxRate -(0,1)- Invoice
+UserProfile -(0,N)- Rel_Invoice_CreatedBy
+Rel_Invoice_CreatedBy -(0,1)- Invoice
+Invoice -(0,N)- Rel_InvoiceLine_Invoice
+Rel_InvoiceLine_Invoice =N= InvoiceLine
+Invoice -(0,N)- Rel_Payment_Invoice
+Rel_Payment_Invoice -(1,1)- Payment
+Branch -(0,N)- Rel_Payment_Branch
+Rel_Payment_Branch -(1,1)- Payment
+UserProfile -(0,N)- Rel_Payment_RecordedBy
+Rel_Payment_RecordedBy -(1,1)- Payment
+
+@endchen
+
+' ============================================================================
+' Domain 4: HR, RBAC & Audit (17 Entities)
+' ============================================================================
+@startchen
+title Domain 4: HR, RBAC & Audit (17 Entities)
+
+' --- Primary Entities ---
+entity Company {
+  id <<key>>
+  name
+  code
+  description
+  address {
+    street
+    city
+    country
+  }
+  phone <<multi>>
+  email
+  website
+  is_active
+  created_at
+}
+
+entity Branch {
+  id <<key>>
+  name
+  code
+  address {
+    street
+    city
+    country
+  }
+  phone <<multi>>
+  email
+  is_active
+  created_at
+}
+
+entity Department {
+  id <<key>>
+  name
+  code
+  description
+  is_active
+  created_at
+}
+
+entity Employee {
+  id <<key>>
+  position
+  employment_type
+  hire_date
+  termination_date
+  is_active
+  created_at
+  updated_at
+  is_terminated <<derived>>
+}
+
+entity Shift {
+  id <<key>>
+  name
+  description
+  is_active
+  created_at
+  schedule_window {
+    start_time
+    end_time
+  }
+}
+
+entity EmployeeSchedule {
+  id <<key>>
+  date
+  is_working
+  created_at
+}
+
+entity AttendanceRecord {
+  id <<key>>
+  attendance_type
+  timestamp
+  location
+  notes
+}
+
+entity LeaveRequest {
+  id <<key>>
+  leave_id
+  leave_type
+  start_date
+  end_date
+  reason
+  status
+  created_at
+  approved_at
+}
+
+entity Role {
+  id <<key>>
+  name
+  description
+  created_at
+}
+
+entity Permission {
+  id <<key>>
+  name
+  codename
+  description
+  content_type
+}
+
+entity UserProfile {
+  id <<key>>
+  employee_id
+  phone <<multi>>
+  email_verified
+  created_at
+  updated_at
+}
+
+entity Audit {
+  id <<key>>
+  audit_id
+  audit_type
+  audit_date
+  status
+  findings
+  created_at
+  completed_at
+}
+
+entity TrackingEvent {
+  id <<key>>
+  tracking_number
+  event_type
+  description
+  location
+  occurred_at
+  related_entity_type
+  related_entity_id
+  created_at
+}
+
+entity SystemLog {
+  id <<key>>
+  log_id
+  level
+  message
+  component
+  created_at
+}
+
+entity Notification {
+  id <<key>>
+  title
+  message
+  notification_type
+  is_read
+  related_entity_type
+  related_entity_id
+  created_at
+}
+
+entity Announcement {
+  id <<key>>
+  title
+  content
+  is_active
+  created_at
+  posted_at
+}
+
+entity SystemSetting {
+  id <<key>>
+  key
+  value
+  description
+  updated_at
+}
+
+' --- Relationships ---
+relationship Rel_Branch_Company { }
+relationship Rel_Department_Branch { }
+relationship Rel_Department_Head { }
+relationship Rel_Employee_UserProfile { }
+relationship Rel_Employee_Branch { }
+relationship Rel_Employee_Department { }
+relationship Rel_EmployeeSchedule_Employee { }
+relationship Rel_EmployeeSchedule_Shift { }
+relationship Rel_AttendanceRecord_Employee { }
+relationship Rel_AttendanceRecord_Branch { }
+relationship Rel_LeaveRequest_Employee { }
+relationship Rel_LeaveRequest_ApprovedBy { }
+relationship Rel_Role_Permissions { }
+relationship Rel_UserProfile_Role { }
+relationship Rel_Audit_Branch { }
+relationship Rel_Audit_Auditor { }
+relationship Rel_TrackingEvent_Branch { }
+relationship Rel_SystemLog_Branch { }
+relationship Rel_SystemLog_User { }
+relationship Rel_Notification_Recipient { }
+relationship Rel_Announcement_TargetAudience { }
+relationship Rel_Announcement_CreatedBy { }
+relationship Rel_SystemSetting_UpdatedBy { }
+
+' --- Participation & Cardinality Links ---
+Company -(0,N)- Rel_Branch_Company
+Rel_Branch_Company -(1,1)- Branch
+Branch -(0,N)- Rel_Department_Branch
+Rel_Department_Branch -(1,1)- Department
+UserProfile -(0,N)- Rel_Department_Head
+Rel_Department_Head -(0,1)- Department
+UserProfile -(0,1)- Rel_Employee_UserProfile
+Rel_Employee_UserProfile =1= Employee
+Branch -(0,N)- Rel_Employee_Branch
+Rel_Employee_Branch -(1,1)- Employee
+Department -(0,N)- Rel_Employee_Department
+Rel_Employee_Department -(0,1)- Employee
+Employee -(0,N)- Rel_EmployeeSchedule_Employee
+Rel_EmployeeSchedule_Employee -(1,1)- EmployeeSchedule
+Shift -(0,N)- Rel_EmployeeSchedule_Shift
+Rel_EmployeeSchedule_Shift -(1,1)- EmployeeSchedule
+Employee -(0,N)- Rel_AttendanceRecord_Employee
+Rel_AttendanceRecord_Employee -(1,1)- AttendanceRecord
+Branch -(0,N)- Rel_AttendanceRecord_Branch
+Rel_AttendanceRecord_Branch -(1,1)- AttendanceRecord
+Employee -(0,N)- Rel_LeaveRequest_Employee
+Rel_LeaveRequest_Employee -(1,1)- LeaveRequest
+UserProfile -(0,N)- Rel_LeaveRequest_ApprovedBy
+Rel_LeaveRequest_ApprovedBy -(0,1)- LeaveRequest
+Permission -(0,N)- Rel_Role_Permissions
+Rel_Role_Permissions -(0,N)- Role
+Role -(0,N)- Rel_UserProfile_Role
+Rel_UserProfile_Role -(0,N)- UserProfile
+Branch -(0,N)- Rel_Audit_Branch
+Rel_Audit_Branch -(1,1)- Audit
+UserProfile -(0,N)- Rel_Audit_Auditor
+Rel_Audit_Auditor -(1,1)- Audit
+Branch -(0,N)- Rel_TrackingEvent_Branch
+Rel_TrackingEvent_Branch -(0,1)- TrackingEvent
+Branch -(0,N)- Rel_SystemLog_Branch
+Rel_SystemLog_Branch -(0,1)- SystemLog
+UserProfile -(0,N)- Rel_SystemLog_User
+Rel_SystemLog_User -(0,1)- SystemLog
+UserProfile -(0,N)- Rel_Notification_Recipient
+Rel_Notification_Recipient -(1,1)- Notification
+UserProfile -(0,N)- Rel_Announcement_TargetAudience
+Rel_Announcement_TargetAudience -(0,N)- Announcement
+UserProfile -(0,N)- Rel_Announcement_CreatedBy
+Rel_Announcement_CreatedBy -(0,1)- Announcement
+UserProfile -(0,N)- Rel_SystemSetting_UpdatedBy
+Rel_SystemSetting_UpdatedBy -(0,1)- SystemSetting
+
+@endchen
